@@ -1,12 +1,12 @@
 import Icon from './Icon';
 import './TextLink.css';
 
-/** Text link with a gold hairline underline that re-draws on hover, and a nudging arrow. */
+/** Secondary CTA: text + animated underline + sliding arrow. */
 export default function TextLink({ href, children, arrow = true, className = '', ...rest }) {
   return (
-    <a href={href} className={`tlink ${className}`} {...rest}>
+    <a href={href} className={`tlink ${className}`} data-cursor="link" {...rest}>
       <span className="tlink__label">{children}</span>
-      {arrow && <Icon name="arrowRight" size={18} className="tlink__arrow" />}
+      {arrow && <Icon name="arrowRight" size={16} strokeWidth={1.5} className="tlink__arrow" />}
     </a>
   );
 }

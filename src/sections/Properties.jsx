@@ -1,8 +1,9 @@
-import { useState, useRef } from 'react';
-import { gsap, useGSAP } from '../lib/gsap';
-import { prefersReducedMotion } from '../lib/motion';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Flip, ScrollTrigger, gsap, useGSAP } from '../lib/gsap';
+import { EASE_EXPO, EASE_INOUT, START_ENTER, prefersReducedMotion } from '../lib/motion';
+import { SITE_CONFIG } from '../config/site';
 import { PROPERTIES, PROPERTY_TABS } from '../data/properties';
-import SectionLabel from '../components/ui/SectionLabel';
+import SectionHeading from '../components/ui/SectionHeading';
 import Tabs from '../components/ui/Tabs';
 import Drawer from '../components/ui/Drawer';
 import Button from '../components/ui/Button';
@@ -11,6 +12,8 @@ import './Properties.css';
 
 export default function Properties() {
   const rootRef = useRef(null);
+  const gridRef = useRef(null);
+  const flipStateRef = useRef(null);
   const [activeTab, setActiveTab] = useState('all');
   const [selectedProperty, setSelectedProperty] = useState(null);
 
@@ -19,124 +22,209 @@ export default function Properties() {
     return p.category === activeTab;
   });
 
+  // Initial scroll reveal (clip-path from bottom) & middle-column parallax
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
       const root = rootRef.current;
-      const cards = root.querySelectorAll('.prop-card');
+      const grid = gridRef.current;
+      if (!root || !grid) return undefined;
+      const cards = grid.querySelectorAll('.prop-card');
 
-      gsap.fromTo(
-        cards,
-        { opacity: 0, y: 50 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.9,
-          stagger: 0.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: root.querySelector('.prop-grid'),
-            start: 'top 80%',
-            once: true,
+      if (prefersReducedMotion()) {
+        gsap.fromTo(
+          cards,
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: 0.4,
+            stagger: 0.06,
+            scrollTrigger: { trigger: grid, start: START_ENTER, once: true },
           },
+        );
+        return undefined;
+      }
+
+      cards.forEach((card, i) => {
+        const media = card.querySelector('.prop-card__media');
+        if (media) {
+          gsap.fromTo(
+            media,
+            { clipPath: 'inset(100% 0% 0% 0%)' },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: 1.0,
+              delay: (i % 3) * 0.08,
+              ease: EASE_INOUT,
+              scrollTrigger: {
+                trigger: card,
+                start: START_ENTER,
+                once: true,
+              },
+            },
+          );
         }
-      );
+      });
+
+      // Intentional middle-column parallax on desktop 3-col grid
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px)', () => {
+        const midCards = grid.querySelectorAll('.prop-card--mid');
+        if (midCards.length) {
+          gsap.to(midCards, {
+            y: -60,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: grid,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          });
+        }
+      });
+
+      return () => mm.revert();
     },
-    { scope: rootRef, dependencies: [activeTab] }
+    { scope: rootRef },
   );
 
+  // Smooth GSAP Flip animation on category filter change
+  useLayoutEffect(() => {
+    const state = flipStateRef.current;
+    if (!state || !gridRef.current || prefersReducedMotion()) {
+      flipStateRef.current = null;
+      return;
+    }
+
+    const targets = gridRef.current.querySelectorAll('.prop-card');
+    Flip.from(state, {
+      targets,
+      duration: 0.75,
+      ease: EASE_EXPO,
+      stagger: 0.05,
+      onEnter: (elements) =>
+        gsap.fromTo(elements, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.6, ease: EASE_EXPO }),
+      onLeave: (elements) =>
+        gsap.to(elements, { opacity: 0, scale: 0.94, duration: 0.35 }),
+      onComplete: () => ScrollTrigger.refresh(),
+    });
+    flipStateRef.current = null;
+  }, [activeTab]);
+
   const handleTabChange = (newTab) => {
+    if (newTab === activeTab) return;
+    if (gridRef.current && !prefersReducedMotion()) {
+      flipStateRef.current = Flip.getState(gridRef.current.querySelectorAll('.prop-card'));
+    }
     setActiveTab(newTab);
   };
 
   const openWhatsAppEnquiry = (property) => {
     const text = encodeURIComponent(
-      `Hello Taqwa Enterprises, I am inquiring regarding the property: "${property.title}" in ${property.location} (Price: ${property.price}). Please provide more details.`
+      `Hello Taqwa Enterprises, I am inquiring regarding the property: "${property.title}" in ${property.location} (Price: ${property.price}). Please provide more details.`,
     );
-    window.open(`https://wa.me/923000000000?text=${text}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
   const openScheduleVisit = (property) => {
     const text = encodeURIComponent(
-      `Hello Taqwa Enterprises, I would like to schedule a site inspection visit for: "${property.title}" in ${property.location}.`
+      `Hello Taqwa Enterprises, I would like to schedule a private viewing for "${property.title}" in ${property.location}.`,
     );
-    window.open(`https://wa.me/923000000000?text=${text}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/${SITE_CONFIG.contact.whatsappNumber}?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
     <section id="properties" ref={rootRef} className="properties section theme-ivory" aria-labelledby="properties-title">
       <div className="container">
-        {/* Header row */}
         <div className="properties__header">
-          <div>
-            <SectionLabel label="04 / PORTFOLIO" className="properties__label" />
-            <h2 id="properties-title" className="properties__title t-h2">
-              Handpicked for <em className="t-accent text-gold">you</em>.
-            </h2>
-          </div>
+          <SectionHeading index="04" label="Properties" titleId="properties-title">
+            Handpicked for <em>you</em>.
+          </SectionHeading>
 
           <Tabs tabs={PROPERTY_TABS} activeId={activeTab} onChange={handleTabChange} className="properties__tabs" />
         </div>
 
-        {/* Staggered Masonry Grid */}
-        <div className="prop-grid">
+        {/* 3-Column Editorial Staggered Grid */}
+        <div ref={gridRef} className="prop-grid">
           {filteredProperties.map((prop, index) => {
-            // Column 2 starts lower (staggered editorial layout)
-            const isCol2 = index % 3 === 1;
+            const isMiddleCol = index % 3 === 1;
             return (
               <article
                 key={prop.id}
-                className={`prop-card ${prop.isArched ? 'prop-card--arched' : ''} ${
-                  isCol2 ? 'prop-card--offset' : ''
-                }`}
+                data-flip-id={prop.id}
+                className={`prop-card editorial-card ${isMiddleCol ? 'prop-card--mid' : ''}`}
+                data-cursor="view"
                 onClick={() => setSelectedProperty(prop)}
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedProperty(prop);
+                  }
+                }}
               >
                 <div className="prop-card__media">
                   <img
                     src={prop.image.src}
                     srcSet={prop.image.srcSet}
-                    alt={prop.title}
+                    sizes="(max-width: 767px) 92vw, (max-width: 1024px) 46vw, 30vw"
+                    alt={prop.image.alt}
                     className="prop-card__img"
                     loading="lazy"
                   />
-                  <span className="prop-card__tag t-label">{prop.tag}</span>
+                  <span className="prop-card__badge t-label">{prop.tag}</span>
 
-                  <div className="prop-card__overlay">
-                    <span className="prop-card__view t-label">
-                      View Details <span className="arrow">→</span>
-                    </span>
+                  <div className="prop-card__bar" aria-hidden="true">
+                    <span className="t-label">View details</span>
+                    <Icon name="arrowRight" size={16} strokeWidth={1.25} />
                   </div>
                 </div>
 
-                <div className="prop-card__details">
+                <div className="prop-card__body">
                   <div className="prop-card__meta">
-                    <span className="prop-card__loc">
-                      <Icon name="pin" size={14} /> {prop.location}
+                    <span className="prop-card__loc t-caption">
+                      <Icon name="pin" size={14} strokeWidth={1.25} className="prop-card__loc-icon" />
+                      {prop.location}
                     </span>
-                    <span className="prop-card__price t-label">{prop.price}</span>
+                    <span className="prop-card__price">{prop.price}</span>
                   </div>
 
                   <h3 className="prop-card__title t-h3">{prop.title}</h3>
 
-                  <div className="prop-card__specs">
+                  <div className="prop-card__specs t-caption">
                     {prop.beds && (
                       <span className="prop-spec">
-                        <Icon name="bed" size={14} /> {prop.beds} Beds
+                        <Icon name="bed" size={14} strokeWidth={1.25} /> {prop.beds} Beds
                       </span>
                     )}
                     {prop.baths && (
                       <span className="prop-spec">
-                        <Icon name="bath" size={14} /> {prop.baths} Baths
+                        <Icon name="bath" size={14} strokeWidth={1.25} /> {prop.baths} Baths
                       </span>
                     )}
                     <span className="prop-spec">
-                      <Icon name="area" size={14} /> {prop.area}
+                      <Icon name="area" size={14} strokeWidth={1.25} /> {prop.area}
                     </span>
                   </div>
                 </div>
               </article>
             );
           })}
+        </div>
+
+        <div className="properties__footer">
+          <Button
+            variant="primary"
+            onClick={() => {
+              if (activeTab !== 'all') {
+                handleTabChange('all');
+              } else {
+                setSelectedProperty(PROPERTIES[0]);
+              }
+            }}
+          >
+            {activeTab !== 'all' ? 'View all properties' : 'Explore featured dossier'}
+          </Button>
         </div>
       </div>
 
@@ -162,12 +250,12 @@ export default function Properties() {
 
             <div className="drawer-prop__info">
               <div className="drawer-prop__price-row">
-                <span className="drawer-prop__price t-h3">{selectedProperty.price}</span>
+                <span className="drawer-prop__price">{selectedProperty.price}</span>
                 <span className="drawer-prop__tag t-label">{selectedProperty.tag}</span>
               </div>
 
               <p className="drawer-prop__location">
-                <Icon name="pin" size={16} /> {selectedProperty.location}
+                <Icon name="pin" size={16} strokeWidth={1.25} /> {selectedProperty.location}
               </p>
 
               <div className="drawer-prop__specs-grid">
@@ -184,22 +272,22 @@ export default function Properties() {
                   </div>
                 )}
                 <div className="drawer-spec-item">
-                  <span className="t-label">Covered Area</span>
+                  <span className="t-label">Area</span>
                   <span className="drawer-spec-val">{selectedProperty.area}</span>
                 </div>
               </div>
 
               <div className="drawer-prop__desc">
                 <h4 className="t-label">Overview</h4>
-                <p className="t-body">{selectedProperty.description}</p>
+                <p>{selectedProperty.description}</p>
               </div>
 
               <div className="drawer-prop__features">
                 <h4 className="t-label">Key Features</h4>
                 <ul>
-                  {selectedProperty.features.map((feat, idx) => (
-                    <li key={idx}>
-                      <Icon name="check" size={16} /> {feat}
+                  {selectedProperty.features.map((feat) => (
+                    <li key={feat}>
+                      <Icon name="check" size={16} strokeWidth={1.25} /> {feat}
                     </li>
                   ))}
                 </ul>
@@ -207,9 +295,9 @@ export default function Properties() {
 
               <div className="drawer-prop__actions">
                 <Button variant="gold" onClick={() => openWhatsAppEnquiry(selectedProperty)}>
-                  <Icon name="whatsapp" size={18} /> Enquire on WhatsApp
+                  Enquire on WhatsApp
                 </Button>
-                <Button variant="outline" onClick={() => openScheduleVisit(selectedProperty)}>
+                <Button variant="outline-light" onClick={() => openScheduleVisit(selectedProperty)}>
                   Schedule a Visit
                 </Button>
               </div>

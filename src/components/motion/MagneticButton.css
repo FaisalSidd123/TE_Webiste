@@ -3,19 +3,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75em;
-  min-height: 48px;
-  padding: 0 26px;
+  height: 56px;
+  padding: 0 32px;
   overflow: hidden;
   isolation: isolate;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-label);
-  font-size: 0.78rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: color 0.4s var(--ease-out), border-color 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out);
+  transition: color 0.45s var(--ease-expo), border-color 0.45s var(--ease-expo);
 }
 
 .mbtn__label {
@@ -23,78 +22,101 @@
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 0.75em;
+  gap: 12px;
+}
+
+.mbtn__arrow {
+  transition: transform 0.5s var(--ease-expo);
+}
+
+.mbtn:hover .mbtn__arrow,
+.mbtn:focus-visible .mbtn__arrow {
+  transform: translateX(6px);
 }
 
 .mbtn__fill {
   position: absolute;
   inset: 0;
   z-index: 0;
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 0.6s var(--ease-expo);
+  transform: scaleY(0);
+  transform-origin: bottom center;
+  transition: transform 0.55s var(--ease-expo);
 }
 
 .mbtn:hover .mbtn__fill,
 .mbtn:focus-visible .mbtn__fill {
-  transform: scaleX(1);
-  transform-origin: left center;
+  transform: scaleY(1);
 }
 
-/* Solid: Sleek luxury dark button on light backgrounds, or refined gold */
+/* Primary: --ink background, --ivory text */
+.mbtn--primary,
 .mbtn--solid {
-  background: var(--text-dark);
-  color: var(--white);
-  border: 1px solid var(--text-dark);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  background: var(--ink);
+  color: var(--ivory);
+  border: 1px solid var(--ink);
 }
 
+.mbtn--primary .mbtn__fill,
 .mbtn--solid .mbtn__fill {
-  background: var(--gold-700);
+  background: var(--gold);
 }
 
+.mbtn--primary:hover,
 .mbtn--solid:hover {
-  border-color: var(--gold-700);
-  box-shadow: 0 6px 20px rgba(158, 116, 34, 0.25);
+  border-color: var(--gold);
+  color: var(--ivory);
 }
 
-/* Outline button */
+/* Gold: --gold-grad fill, --ink text (for dark sections) */
+.mbtn--gold {
+  background: var(--gold-grad);
+  color: var(--ink);
+  border: 1px solid transparent;
+}
+
+.mbtn--gold .mbtn__fill {
+  background: var(--ivory);
+}
+
+.mbtn--gold:hover {
+  color: var(--ink);
+}
+
+/* Outline: adapts automatically to dark or light surface */
 .mbtn--outline {
   background: transparent;
-  border: 1px solid var(--line-light);
-  color: var(--text-dark);
+  color: var(--surface-text, var(--ink));
+  border: 1px solid var(--surface-line, var(--stone));
 }
 
 .mbtn--outline .mbtn__fill {
-  background: var(--text-dark);
+  background: var(--ink);
 }
 
-.mbtn--outline:hover,
-.mbtn--outline:focus-visible {
-  color: var(--white);
-  border-color: var(--text-dark);
+.mbtn--outline:hover {
+  color: var(--ivory);
+  border-color: var(--ink);
 }
 
-/* In dark sections (Final CTA, Footer) */
-.theme-ink .mbtn--solid {
-  background: var(--gold-gradient);
+.theme-ink .mbtn--outline,
+.mbtn--outline-light {
+  background: transparent;
+  color: var(--ivory);
+  border: 1px solid rgba(247, 243, 236, 0.35);
+}
+
+.theme-ink .mbtn--outline .mbtn__fill,
+.mbtn--outline-light .mbtn__fill {
+  background: var(--ivory);
+}
+
+.theme-ink .mbtn--outline:hover,
+.mbtn--outline-light:hover {
   color: var(--ink);
-  border-color: transparent;
+  border-color: var(--ivory);
 }
 
-.theme-ink .mbtn--solid .mbtn__fill {
-  background: var(--white);
-}
-
-.theme-ink .mbtn--outline {
-  border-color: var(--gold-500);
-  color: var(--gold-300);
-}
-
-.theme-ink .mbtn--outline .mbtn__fill {
-  background: var(--gold-gradient);
-}
-
-.theme-ink .mbtn--outline:hover {
-  color: var(--ink);
+.mbtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }

@@ -8,14 +8,11 @@ const LINK_SELECTOR = 'a, button, [role="button"], label, summary, select, [data
 const TEXT_SELECTOR = 'input, textarea, [contenteditable="true"]';
 
 /**
- * Gold dot + lagging ring. Desktop mouse only:
- * not mounted at all on touch / coarse pointers or with reduced motion,
- * and the native cursor is only hidden while this component is mounted.
- *
- * States (from what is under the pointer):
- *  [data-cursor="view"] → ring grows to 90px and reads VIEW
- *  links / buttons      → ring shrinks
- *  text inputs          → custom cursor fades, native caret shows
+ * Desktop-only luxury cursor:
+ * 10px gold dot + 40px ring with lag.
+ * Grows to 80px reading "View" over property cards ([data-cursor="view"])
+ * and "Drag" over sliders ([data-cursor="drag"]).
+ * Hidden completely on touch / coarse pointers and reduced motion.
  */
 export default function Cursor() {
   const finePointer = useMediaQuery(FINE_POINTER_QUERY);
@@ -32,25 +29,26 @@ function CursorFollower() {
       const el = root.current;
       const dot = el.querySelector('.cursor__dot');
       const ring = el.querySelector('.cursor__ring');
+      const labelEl = el.querySelector('.cursor__label');
       const html = document.documentElement;
 
       gsap.set([dot, ring], { xPercent: -50, yPercent: -50 });
-      const dotX = gsap.quickTo(dot, 'x', { duration: 0.08, ease: 'power2.out' });
-      const dotY = gsap.quickTo(dot, 'y', { duration: 0.08, ease: 'power2.out' });
-      const ringX = gsap.quickTo(ring, 'x', { duration: 0.18, ease: 'power2.out' });
-      const ringY = gsap.quickTo(ring, 'y', { duration: 0.18, ease: 'power2.out' });
+      const dotX = gsap.quickTo(dot, 'x', { duration: 0.1, ease: 'power3.out' });
+      const dotY = gsap.quickTo(dot, 'y', { duration: 0.1, ease: 'power3.out' });
+      const ringX = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3.out' });
+      const ringY = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3.out' });
 
       let state = '';
-      const setState = (next) => {
-        if (next === state) return;
+      const setState = (next, labelText = '') => {
+        if (next === state && labelEl.textContent === labelText) return;
         state = next;
         el.dataset.state = next;
+        if (labelText) labelEl.textContent = labelText;
       };
 
       const show = (visible) => el.classList.toggle('is-hidden', !visible);
 
       const onMove = (e) => {
-        // A touch or pen on a hybrid device: get out of the way and restore the native cursor.
         if (e.pointerType !== 'mouse') {
           show(false);
           html.classList.remove('has-custom-cursor');
@@ -64,10 +62,11 @@ function CursorFollower() {
         ringY(e.clientY);
 
         const t = e.target instanceof Element ? e.target : null;
-        if (t?.closest('[data-cursor="view"]')) setState('view');
-        else if (t?.closest(TEXT_SELECTOR)) setState('text');
-        else if (t?.closest(LINK_SELECTOR)) setState('link');
-        else setState('');
+        if (t?.closest('[data-cursor="drag"]')) setState('action', 'Drag');
+        else if (t?.closest('[data-cursor="view"]')) setState('action', 'View');
+        else if (t?.closest(TEXT_SELECTOR)) setState('text', '');
+        else if (t?.closest(LINK_SELECTOR)) setState('link', '');
+        else setState('', '');
       };
 
       const onLeave = () => show(false);

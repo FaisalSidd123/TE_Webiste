@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { CONTACT } from '../data/contact';
+import { SITE_CONFIG } from '../config/site';
 import { AREAS } from '../data/areas';
-import SectionLabel from '../components/ui/SectionLabel';
+import SectionHeading from '../components/ui/SectionHeading';
 import FormField from '../components/ui/FormField';
 import Button from '../components/ui/Button';
 import Icon from '../components/ui/Icon';
@@ -38,7 +38,11 @@ export default function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [errors, setErrors] = useState({});
+
+  const { contact } = SITE_CONFIG;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -46,6 +50,7 @@ export default function Contact() {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: null }));
     }
+    if (submitError) setSubmitError('');
   };
 
   const validate = () => {
@@ -60,12 +65,14 @@ export default function Contact() {
     const errs = validate();
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
+      setSubmitError('Please complete the highlighted required fields.');
       return;
     }
 
-    // Build formatted message for WhatsApp
-    const interestLabel =
-      INTEREST_OPTIONS.find((o) => o.value === formState.interest)?.label || formState.interest;
+    setSubmitting(true);
+    setSubmitError('');
+
+    const interestLabel = INTEREST_OPTIONS.find((o) => o.value === formState.interest)?.label || formState.interest;
     const budgetLabel = BUDGET_OPTIONS.find((o) => o.value === formState.budget)?.label || formState.budget;
 
     const messageText = `*New Website Inquiry — Taqwa Enterprises*
@@ -78,89 +85,89 @@ export default function Contact() {
 *Message:* ${formState.message || 'No additional note'}`;
 
     const encoded = encodeURIComponent(messageText);
-    const waUrl = `https://wa.me/923000000000?text=${encoded}`;
+    const waUrl = `https://wa.me/${contact.whatsappNumber}?text=${encoded}`;
 
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-    setSubmitted(true);
+    setTimeout(() => {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      setSubmitting(false);
+      setSubmitted(true);
+    }, 450);
   };
 
   return (
     <section id="contact" className="contact section theme-ivory" aria-labelledby="contact-title">
       <div className="container">
         <div className="contact__layout">
-          {/* Left Column: Details & Embedded Map */}
+          {/* Left Column: Details & Map */}
           <div className="contact__left">
-            <SectionLabel label="10 / CONTACT" className="contact__label" />
+            <SectionHeading index="10" label="Contact" titleId="contact-title" className="contact__heading">
+              Visit, call, or <em>write</em>.
+            </SectionHeading>
 
-            <h2 id="contact-title" className="contact__title t-h2">
-              Visit, call, or <em className="t-accent text-gold">write</em>.
-            </h2>
-
-            <p className="contact__intro t-body">
-              Our partners are based at our DHA Karachi headquarters. We welcome consultations in person or remotely.
+            <p className="contact__intro t-lead">
+              Our partners are based at our DHA Karachi headquarters. Consultations welcome in person or remotely.
             </p>
 
             <div className="contact__details">
               <div className="contact__item">
-                <Icon name="pin" size={20} className="contact__icon" />
+                <Icon name="pin" size={20} strokeWidth={1.25} className="contact__icon" />
                 <div>
                   <span className="contact__item-label t-label">Head Office</span>
-                  <p className="contact__item-text">{CONTACT.address}</p>
+                  <p className="contact__item-text t-body">{contact.address}</p>
                 </div>
               </div>
 
               <div className="contact__item">
-                <Icon name="phone" size={20} className="contact__icon" />
+                <Icon name="phone" size={20} strokeWidth={1.25} className="contact__icon" />
                 <div>
                   <span className="contact__item-label t-label">Telephone</span>
-                  <p className="contact__item-text">
-                    <a href={CONTACT.phoneHref} className="contact__link">
-                      {CONTACT.phoneDisplay}
+                  <p className="contact__item-text t-body">
+                    <a href={contact.phoneHref} className="contact__link">
+                      {contact.phoneDisplay}
                     </a>
                   </p>
                 </div>
               </div>
 
               <div className="contact__item">
-                <Icon name="whatsapp" size={20} className="contact__icon" />
+                <Icon name="whatsapp" size={20} strokeWidth={1.25} className="contact__icon" />
                 <div>
                   <span className="contact__item-label t-label">Direct WhatsApp</span>
-                  <p className="contact__item-text">
-                    <a href={CONTACT.whatsappHref} target="_blank" rel="noopener noreferrer" className="contact__link">
-                      {CONTACT.phoneDisplay}
+                  <p className="contact__item-text t-body">
+                    <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className="contact__link">
+                      {contact.phoneDisplay}
                     </a>
                   </p>
                 </div>
               </div>
 
               <div className="contact__item">
-                <Icon name="mail" size={20} className="contact__icon" />
+                <Icon name="mail" size={20} strokeWidth={1.25} className="contact__icon" />
                 <div>
-                  <span className="contact__item-label t-label">Electronic Mail</span>
-                  <p className="contact__item-text">
-                    <a href={`mailto:${CONTACT.email}`} className="contact__link">
-                      {CONTACT.email}
+                  <span className="contact__item-label t-label">Email</span>
+                  <p className="contact__item-text t-body">
+                    <a href={`mailto:${contact.email}`} className="contact__link">
+                      {contact.email}
                     </a>
                   </p>
                 </div>
               </div>
 
               <div className="contact__item">
-                <Icon name="clock" size={20} className="contact__icon" />
+                <Icon name="clock" size={20} strokeWidth={1.25} className="contact__icon" />
                 <div>
-                  <span className="contact__item-label t-label">Consultation Hours</span>
-                  <p className="contact__item-text">{CONTACT.hours}</p>
+                  <span className="contact__item-label t-label">Hours</span>
+                  <p className="contact__item-text t-body">{contact.hours}</p>
                 </div>
               </div>
             </div>
 
-            {/* Embedded Google Map with grayscale + warm filter */}
-            <div className="contact__map-frame">
+            <div className="contact__map-frame editorial-card">
               <iframe
                 title="Taqwa Enterprises Location Map"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14488.585295982855!2d67.0543666!3d24.812285!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33c570b21a8a3%3A0x6b8bc2eb8e2a3c7!2sKhayaban-e-Ittehad%2C%20DHA%20Phase%206%2C%20Karachi!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s"
+                src={contact.mapEmbedUrl}
                 width="100%"
-                height="220"
+                height="240"
                 style={{ border: 0 }}
                 allowFullScreen=""
                 loading="lazy"
@@ -170,29 +177,35 @@ export default function Contact() {
             </div>
           </div>
 
-          {/* Right Column: Sand Panel Form */}
+          {/* Right Column: Sand Card Form */}
           <div className="contact__right">
-            <div className="contact__form-panel theme-sand">
+            <div className="contact__form-panel editorial-card theme-sand">
               {submitted ? (
-                <div className="contact__success">
+                <div className="contact__success" role="status">
                   <div className="contact__success-check">
-                    <Icon name="check" size={36} />
+                    <Icon name="check" size={32} strokeWidth={1.5} />
                   </div>
-                  <h3 className="t-h3 contact__success-title">Enquiry Dispatched</h3>
+                  <h3 className="t-h3 contact__success-title">Consultation Request Sent</h3>
                   <p className="t-body contact__success-desc">
-                    Thank you, <strong>{formState.name}</strong>. Your inquiry has been forwarded directly to our senior
-                    advisors on WhatsApp. We will connect with you shortly.
+                    Thank you, <strong>{formState.name}</strong>. Your dossier has been prepared for our senior partners
+                    on WhatsApp. We look forward to advising you.
                   </p>
                   <Button variant="outline" onClick={() => setSubmitted(false)}>
-                    Send Another Inquiry
+                    Send Another Request
                   </Button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="contact__form" noValidate>
-                  <h3 className="contact__form-title t-h3">Consultation Request</h3>
+                  <h3 className="contact__form-title t-h3">Consultation Brief</h3>
                   <p className="contact__form-sub t-body">
-                    Complete this brief dossier and we will formulate preliminary insights prior to connecting.
+                    Share your objectives below and a senior advisor will prepare relevant options prior to speaking.
                   </p>
+
+                  {submitError && (
+                    <div className="contact__alert" role="alert">
+                      {submitError}
+                    </div>
+                  )}
 
                   <FormField
                     id="contact-name"
@@ -252,7 +265,7 @@ export default function Contact() {
                     id="contact-budget"
                     name="budget"
                     as="select"
-                    label="Anticipated Budget Range"
+                    label="Budget Range"
                     value={formState.budget}
                     onChange={handleChange}
                     options={BUDGET_OPTIONS}
@@ -262,14 +275,27 @@ export default function Contact() {
                     id="contact-message"
                     name="message"
                     as="textarea"
-                    label="Particular Requirements or Plot Details"
+                    label="Requirements or Notes"
                     value={formState.message}
                     onChange={handleChange}
                     rows={3}
                   />
 
-                  <Button type="submit" variant="gold" className="contact__submit-btn">
-                    Transmit Consultation Dossier
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    arrow={!submitting}
+                    disabled={submitting}
+                    className="contact__submit-btn"
+                  >
+                    {submitting ? (
+                      <span className="contact__spinner-wrap">
+                        <Icon name="loader" size={16} strokeWidth={1.75} className="contact__spinner" />
+                        <span>Preparing Brief...</span>
+                      </span>
+                    ) : (
+                      'Request Consultation'
+                    )}
                   </Button>
                 </form>
               )}

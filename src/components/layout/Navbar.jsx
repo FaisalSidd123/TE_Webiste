@@ -2,21 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap';
 import { scrollToTarget } from '../../lib/smoothScroll';
-import { prefersReducedMotion } from '../../lib/motion';
+import { EASE_EXPO, prefersReducedMotion } from '../../lib/motion';
 import { useIntro } from '../../hooks/useIntro';
 import { useScrollLock } from '../../hooks/useLenis';
 import { useActiveSection } from '../../hooks/useActiveSection';
 import { DESKTOP_NAV_QUERY, useMediaQuery } from '../../hooks/useMediaQuery';
 import { NAV_LINKS } from '../../data/navigation';
-import { CONTACT } from '../../data/contact';
 import LogoLockup from '../brand/LogoLockup';
 import MagneticButton from '../motion/MagneticButton';
 import MobileMenu from './MobileMenu';
 import './Navbar.css';
 
 const NAV_IDS = NAV_LINKS.map((l) => l.id);
-const SOLID_AFTER = 80; // px of scroll before the bar gets its ink background
-const HIDE_AFTER = 240; // never hide while still near the top
+const SOLID_AFTER = 80;
+const HIDE_AFTER = 240;
 
 export default function Navbar() {
   const { revealed } = useIntro();
@@ -33,20 +32,18 @@ export default function Navbar() {
   const toggleRef = useRef(null);
   const pendingTarget = useRef(null);
 
-  // The menu only exists below the desktop breakpoint; resizing up closes it.
   const open = menuOpen && !isDesktop;
+  const isLightPage = pathname !== '/';
+  const isIvoryGlass = solid || isLightPage;
 
-  // Lenis + native scroll stop while the menu is open.
   useScrollLock(open);
 
-  // After the menu closes (and the scroll lock above is released), go to the chosen section.
   useEffect(() => {
     if (open || pendingTarget.current === null) return;
     scrollToTarget(pendingTarget.current, { offset: 0 });
     pendingTarget.current = null;
   }, [open]);
 
-  // Escape closes; page content is inert while the menu is open (keeps focus inside header + menu).
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => e.key === 'Escape' && setMenuOpen(false);
@@ -63,7 +60,6 @@ export default function Navbar() {
     };
   }, [open]);
 
-  // Solid background after 80px; hide on scroll down, show on scroll up.
   useEffect(() => {
     const st = ScrollTrigger.create({
       start: 0,
@@ -77,13 +73,12 @@ export default function Navbar() {
     return () => st.kill();
   }, []);
 
-  // Entrance once the preloader curtain opens.
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      gsap.set(innerRef.current, { autoAlpha: 0, yPercent: -40 });
+      gsap.set(innerRef.current, { autoAlpha: 0, y: -16 });
       if (!revealed) return;
-      gsap.to(innerRef.current, { autoAlpha: 1, yPercent: 0, duration: 1.1, delay: 0.7, ease: 'power3.out' });
+      gsap.to(innerRef.current, { autoAlpha: 1, y: 0, duration: 0.9, delay: 0.4, ease: EASE_EXPO });
     },
     { dependencies: [revealed] },
   );
@@ -91,7 +86,6 @@ export default function Navbar() {
   const goTo = (id) => (e) => {
     e.preventDefault();
     const target = id ? `#${id}` : 0;
-    // Section not on this page (e.g. /privacy): go home and let the page scroll to the hash.
     if ((id && !document.getElementById(id)) || (!id && pathname !== '/')) {
       navigate(id ? `/#${id}` : '/');
       setMenuOpen(false);
@@ -105,7 +99,12 @@ export default function Navbar() {
     }
   };
 
-  const classes = ['nav', solid && 'is-solid', hidden && !open && 'is-hidden', open && 'is-open']
+  const classes = [
+    'nav',
+    isIvoryGlass ? 'is-solid' : 'is-transparent',
+    hidden && !open && 'is-hidden',
+    open && 'is-open',
+  ]
     .filter(Boolean)
     .join(' ');
 
@@ -113,7 +112,12 @@ export default function Navbar() {
     <>
       <header className={classes}>
         <div ref={innerRef} className="nav__inner container">
-          <LogoLockup tone="light" href="/" onClick={goTo(null)} className="nav__logo" />
+          <LogoLockup
+            tone={isIvoryGlass && !open ? 'light' : 'dark'}
+            href="/"
+            onClick={goTo(null)}
+            className="nav__logo"
+          />
 
           {isDesktop && (
             <nav className="nav__links" aria-label="Primary">
@@ -126,7 +130,11 @@ export default function Navbar() {
                       className={`nav__link ${active === link.id ? 'is-active' : ''}`}
                       aria-current={active === link.id ? 'location' : undefined}
                     >
-                      {link.label}
+                      <span className="nav__roll" aria-hidden="true">
+                        <span>{link.label}</span>
+                        <span>{link.label}</span>
+                      </span>
+                      <span className="sr-only">{link.label}</span>
                     </a>
                   </li>
                 ))}
@@ -136,7 +144,12 @@ export default function Navbar() {
 
           <div className="nav__end">
             {isDesktop ? (
-              <MagneticButton href="#contact" variant="outline" className="nav__cta" onClick={goTo('contact')}>
+              <MagneticButton
+                href="#contact"
+                variant={isIvoryGlass ? 'primary' : 'outline-light'}
+                className="nav__cta"
+                onClick={goTo('contact')}
+              >
                 Book a Consultation
               </MagneticButton>
             ) : (

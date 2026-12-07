@@ -1,6 +1,10 @@
-/* Native cursor is preserved for effortless usability and dignity */
-html.has-custom-cursor {
-  /* Native cursor remains crisp */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+html.has-custom-cursor :is(input, textarea, select, [contenteditable='true']) {
+  cursor: text !important;
 }
 
 .cursor {
@@ -9,13 +13,12 @@ html.has-custom-cursor {
   left: 0;
   z-index: 9600;
   pointer-events: none;
-  transition: opacity 0.25s var(--ease-out);
+  transition: opacity 0.25s ease;
 }
 
 .cursor.is-hidden,
-.cursor[data-state='text'],
-.cursor[data-state='link'] {
-  opacity: 0; /* Fade cleanly when over text or interactive links so words are never obscured */
+.cursor[data-state='text'] {
+  opacity: 0;
 }
 
 .cursor__dot,
@@ -27,62 +30,73 @@ html.has-custom-cursor {
   will-change: transform;
 }
 
+/* 10px gold dot */
 .cursor__dot {
-  width: 6px;
-  height: 6px;
-  background: var(--gold-700);
-  opacity: 0.8;
-  transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  width: 10px;
+  height: 10px;
+  background: var(--gold);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s var(--ease-expo);
 }
 
+/* 40px ring with lag */
 .cursor__ring {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgba(195, 151, 56, 0.4);
-  background: rgba(195, 151, 56, 0.04);
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--gold);
   transition:
-    width 0.35s var(--ease-expo),
-    height 0.35s var(--ease-expo),
-    background-color 0.3s var(--ease-out),
-    border-color 0.3s var(--ease-out),
-    opacity 0.25s var(--ease-out);
-}
-
-.cursor__label {
-  font-family: var(--font-label);
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--white);
-  opacity: 0;
-  transform: scale(0.7);
-  transition:
-    opacity 0.25s var(--ease-out),
+    width 0.45s var(--ease-expo),
+    height 0.45s var(--ease-expo),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
     transform 0.35s var(--ease-expo);
 }
 
-/* Subtle magnetic view disc over portfolio / property gallery */
-.cursor[data-state='view'] .cursor__ring {
-  width: 76px;
-  height: 76px;
-  background-color: var(--gold-700);
-  border-color: var(--gold-500);
-  box-shadow: 0 8px 24px rgba(158, 116, 34, 0.35);
+.cursor__label {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ivory);
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.25s ease,
+    transform 0.4s var(--ease-expo);
 }
 
-.cursor[data-state='view'] .cursor__label {
+/* Subtle tighten on links/buttons */
+.cursor[data-state='link'] .cursor__ring {
+  width: 24px;
+  height: 24px;
+  border-color: var(--gold-light);
+}
+
+.cursor[data-state='link'] .cursor__dot {
+  opacity: 0.4;
+}
+
+/* 80px badge for "View" (property cards) or "Drag" (sliders) */
+.cursor[data-state='action'] .cursor__ring {
+  width: 80px;
+  height: 80px;
+  background-color: var(--ink);
+  border-color: var(--gold-light);
+}
+
+.cursor[data-state='action'] .cursor__label {
   opacity: 1;
   transform: scale(1);
 }
 
-.cursor[data-state='view'] .cursor__dot {
+.cursor[data-state='action'] .cursor__dot {
   opacity: 0;
 }
 
-/* Subtle click feedback */
 .cursor.is-pressed .cursor__ring {
-  transform: scale(0.9);
+  transform: translate(-50%, -50%) scale(0.88);
 }

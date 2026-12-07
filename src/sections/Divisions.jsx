@@ -1,195 +1,215 @@
 import { useState, useRef } from 'react';
 import { gsap, useGSAP } from '../lib/gsap';
-import { prefersReducedMotion } from '../lib/motion';
+import { EASE_EXPO, START_ENTER, prefersReducedMotion } from '../lib/motion';
 import { IMAGES } from '../data/images';
 import { scrollToTarget } from '../lib/smoothScroll';
-import SectionLabel from '../components/ui/SectionLabel';
 import Icon from '../components/ui/Icon';
+import TextLink from '../components/ui/TextLink';
 import './Divisions.css';
+
+const RESIDENTIAL_ITEMS = [
+  'Luxury Villas & Penthouse Acquisition',
+  'Exhaustive Legal & Title Verification',
+  'High-End Family Leasing & Rentals',
+  'Private Sales & Discreet Representation',
+];
+
+const COMMERCIAL_ITEMS = [
+  'Prime Commercial Plots & Boulevard Plazas',
+  'High-Yield Rental Portfolios & ROI Modeling',
+  'Corporate Office Floors & Retail Spaces',
+  'Strategic Land Banking & Emerging Corridors',
+];
 
 export default function Divisions() {
   const rootRef = useRef(null);
-  const [hovered, setHovered] = useState(null); // 'residential' | 'commercial' | null
+  const [hovered, setHovered] = useState(null);
 
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
       const root = rootRef.current;
-      const divider = root.querySelector('.divisions__divider-line');
-      const titles = root.querySelectorAll('.division__title-line');
-      const icons = root.querySelectorAll('.division__icon');
-      const contents = root.querySelectorAll('.division__content');
+      if (!root) return undefined;
+      const q = gsap.utils.selector(root);
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: root,
-          start: 'top 75%',
-          once: true,
-        },
+      if (prefersReducedMotion()) {
+        gsap.fromTo(
+          q('.division, .division__bullets li'),
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: 0.4,
+            scrollTrigger: { trigger: root, start: START_ENTER, once: true },
+          },
+        );
+        return undefined;
+      }
+
+      const mm = gsap.matchMedia();
+
+      // Desktop: two halves start split apart and slide smoothly together
+      mm.add('(min-width: 768px)', () => {
+        gsap.fromTo(
+          q('.division--left'),
+          { xPercent: -100 },
+          {
+            xPercent: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root,
+              start: 'top 95%',
+              end: 'top 25%',
+              scrub: true,
+            },
+          },
+        );
+
+        gsap.fromTo(
+          q('.division--right'),
+          { xPercent: 100 },
+          {
+            xPercent: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: root,
+              start: 'top 95%',
+              end: 'top 25%',
+              scrub: true,
+            },
+          },
+        );
       });
 
-      tl.fromTo(divider, { scaleY: 0 }, { scaleY: 1, duration: 1.2, ease: 'power3.inOut' })
-        .fromTo(
-          titles,
-          { yPercent: 120 },
-          { yPercent: 0, duration: 1.1, stagger: 0.15, ease: 'expo.out' },
-          '-=0.6'
-        )
-        .fromTo(
-          icons,
-          { opacity: 0, scale: 0.8 },
-          { opacity: 1, scale: 1, duration: 0.8, stagger: 0.15, ease: 'power2.out' },
-          '-=0.8'
-        )
-        .fromTo(
-          contents,
-          { opacity: 0, y: 30 },
-          { opacity: 1, y: 0, duration: 0.9, stagger: 0.15, ease: 'power3.out' },
-          '-=0.6'
+      // Checklist items stagger in with check icons drawing
+      q('.division').forEach((div) => {
+        const items = div.querySelectorAll('.division__bullets li');
+        gsap.fromTo(
+          items,
+          { autoAlpha: 0, y: 16 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.8,
+            stagger: 0.08,
+            ease: EASE_EXPO,
+            scrollTrigger: {
+              trigger: div,
+              start: 'top 65%',
+              once: true,
+            },
+          },
         );
+      });
+
+      return () => mm.revert();
     },
-    { scope: rootRef }
+    { scope: rootRef },
   );
 
   const navTo = (id) => (e) => {
     e.preventDefault();
-    scrollToTarget(`#${id}`, { offset: -60 });
+    scrollToTarget(`#${id}`, { offset: 0 });
   };
 
   return (
-    <section id="divisions" ref={rootRef} className="divisions theme-ivory" aria-labelledby="divisions-heading">
+    <section id="divisions" ref={rootRef} className="divisions" aria-labelledby="divisions-heading">
       <h2 id="divisions-heading" className="sr-only">
-        Our Core Practice Areas: Residential and Commercial Real Estate
+        Residential and Commercial Real Estate Practice Areas
       </h2>
 
-      {/* Center vertical divider on desktop, horizontal on mobile */}
-      <div
-        className={`divisions__divider ${hovered === 'residential' ? 'shift-right' : ''} ${hovered === 'commercial' ? 'shift-left' : ''
-          }`}
-      >
-        <span className="divisions__divider-line" aria-hidden="true" />
-      </div>
-
       <div className="divisions__grid">
-        {/* Left Half: Residential Advisory */}
-        <div
-          className={`division division--consult ${hovered === 'residential' ? 'is-expanded' : ''} ${hovered === 'commercial' ? 'is-shrunk' : ''
-            }`}
-          onMouseEnter={() => setHovered('residential')}
+        {/* Left Half: Residential */}
+        <article
+          className={`division division--left ${hovered === 'res' ? 'is-expanded' : ''} ${
+            hovered === 'com' ? 'is-shrunk' : ''
+          }`}
+          onMouseEnter={() => setHovered('res')}
           onMouseLeave={() => setHovered(null)}
         >
-          <div className="division__bg">
-            <img
-              src={IMAGES.villaPool.src}
-              srcSet={IMAGES.villaPool.srcSet}
-              alt="Luxury residential property"
-              className="division__bg-img"
-              loading="lazy"
-            />
-            <div className="division__overlay" />
-          </div>
+          <img
+            src={IMAGES.villaPool.src}
+            srcSet={IMAGES.villaPool.srcSet}
+            sizes="(max-width: 767px) 100vw, 55vw"
+            alt={IMAGES.villaPool.alt}
+            className="division__img"
+            loading="lazy"
+          />
+          <div className="division__shade" aria-hidden="true" />
 
-          <div className="division__inner">
-            <SectionLabel label="DIVISION 01 · RESIDENTIAL" className="division__label" />
-
-            <div className="division__header">
-              <div className="division__icon">
-                <Icon name="roof" size={48} strokeWidth={1.2} />
-              </div>
-              <h3 className="division__title t-h2">
-                <span className="rt-mask">
-                  <span className="division__title-line">Residential.</span>
-                </span>
-              </h3>
+          <div className="division__panel">
+            <div className="division__label-row">
+              <Icon name="home" size={20} strokeWidth={1.25} className="division__icon" />
+              <span className="t-label">Division 01 · Residential</span>
             </div>
 
-            <div className="division__content">
-              <p className="division__desc t-body">
-                Navigating Karachi’s premier residential enclaves with discerning taste, rigorous legal title checks, and
-                bespoke buying, selling, and luxury leasing advisory.
-              </p>
+            <h3 className="division__title t-h2">
+              Residences &amp; <em>Estates</em>.
+            </h3>
 
-              <ul className="division__bullets">
-                <li>
-                  <Icon name="check" size={16} /> Luxury Villas & Penthouse Acquisition
-                </li>
-                <li>
-                  <Icon name="check" size={16} /> Exhaustive Legal & Title Verification
-                </li>
-                <li>
-                  <Icon name="check" size={16} /> High-End Family Leasing & Rentals
-                </li>
-                <li>
-                  <Icon name="check" size={16} /> Private Sales & Discrete Representation
-                </li>
-              </ul>
+            <p className="division__desc t-body">
+              Guiding families through Karachi’s finest residential enclaves with thorough title vetting and private representation.
+            </p>
 
-              <a href="#properties" onClick={navTo('properties')} className="division__link t-label">
-                Explore Residential <span className="arrow">→</span>
-              </a>
-            </div>
+            <ul className="division__bullets">
+              {RESIDENTIAL_ITEMS.map((item) => (
+                <li key={item}>
+                  <Icon name="check" size={16} strokeWidth={1.25} className="division__check" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <TextLink href="#properties" onClick={navTo('properties')}>
+              Explore Residential
+            </TextLink>
           </div>
-        </div>
+        </article>
 
-        {/* Right Half: Commercial & Investment */}
-        <div
-          className={`division division--construct ${hovered === 'commercial' ? 'is-expanded' : ''} ${hovered === 'residential' ? 'is-shrunk' : ''
-            }`}
-          onMouseEnter={() => setHovered('commercial')}
+        {/* Right Half: Commercial */}
+        <article
+          className={`division division--right ${hovered === 'com' ? 'is-expanded' : ''} ${
+            hovered === 'res' ? 'is-shrunk' : ''
+          }`}
+          onMouseEnter={() => setHovered('com')}
           onMouseLeave={() => setHovered(null)}
         >
-          <div className="division__bg">
-            <img
-              src={IMAGES.commercialTower.src}
-              srcSet={IMAGES.commercialTower.srcSet}
-              alt="Commercial real estate glass tower"
-              className="division__bg-img"
-              loading="lazy"
-            />
-            <div className="division__overlay" />
-          </div>
+          <img
+            src={IMAGES.commercialTower.src}
+            srcSet={IMAGES.commercialTower.srcSet}
+            sizes="(max-width: 767px) 100vw, 55vw"
+            alt={IMAGES.commercialTower.alt}
+            className="division__img"
+            loading="lazy"
+          />
+          <div className="division__shade" aria-hidden="true" />
 
-          <div className="division__inner">
-            <SectionLabel label="DIVISION 02 · COMMERCIAL" className="division__label" />
-
-            <div className="division__header">
-              <div className="division__icon">
-                <Icon name="towers" size={48} strokeWidth={1.2} />
-              </div>
-              <h3 className="division__title t-h2">
-                <span className="rt-mask">
-                  <span className="division__title-line">Commercial.</span>
-                </span>
-              </h3>
+          <div className="division__panel">
+            <div className="division__label-row">
+              <Icon name="building" size={20} strokeWidth={1.25} className="division__icon" />
+              <span className="t-label">Division 02 · Commercial</span>
             </div>
 
-            <div className="division__content">
-              <p className="division__desc t-body">
-                Strategic corporate real estate, commercial plots, high-yield retail assets, and long-term portfolio growth
-                across Karachi’s most vibrant economic corridors.
-              </p>
+            <h3 className="division__title t-h2">
+              Commercial &amp; <em>Yield</em>.
+            </h3>
 
-              <ul className="division__bullets">
-                <li>
-                  <Icon name="check" size={16} /> Prime Commercial Plots & Boulevard Plazas
-                </li>
-                <li>
-                  <Icon name="check" size={16} /> High-Yield Rental Portfolios & ROI Modeling
-                </li>
-                <li>
-                  <Icon name="check" size={16} /> Corporate Office Floors & Retail Spaces
-                </li>
-                <li>
-                  <Icon name="check" size={16} /> Strategic Land Banking & Emerging Corridors
-                </li>
-              </ul>
+            <p className="division__desc t-body">
+              Strategic commercial plots, corporate floors, and disciplined yield structuring across key economic arteries.
+            </p>
 
-              <a href="#services" onClick={navTo('services')} className="division__link t-label">
-                Explore Commercial <span className="arrow">→</span>
-              </a>
-            </div>
+            <ul className="division__bullets">
+              {COMMERCIAL_ITEMS.map((item) => (
+                <li key={item}>
+                  <Icon name="check" size={16} strokeWidth={1.25} className="division__check" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <TextLink href="#contact" onClick={navTo('contact')}>
+              Request Commercial Brief
+            </TextLink>
           </div>
-        </div>
+        </article>
       </div>
     </section>
   );

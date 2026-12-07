@@ -1,0 +1,23 @@
+.sh {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.sh--center {
+  align-items: center;
+  text-align: center;
+}
+
+.sh__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sh__title em {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--surface-gold, var(--gold));
+}

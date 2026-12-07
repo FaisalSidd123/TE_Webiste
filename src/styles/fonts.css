@@ -1,28 +1,27 @@
 /*
-  Fonts are loaded from Google Fonts in index.html (preconnected, display=swap).
-  Noto Nastaliq Urdu is subset to the single word "تقویٰ" with the `text=` parameter,
-  so it costs a few KB instead of ~1MB.
-
-  This file holds font-feature defaults per family.
+  Fonts are loaded in index.html with display=swap and preloaded.
+  Cormorant Garamond (500, 600, italic 500/600) is strictly for Display (>= 40px).
+  Manrope (400, 500, 600) powers UI, body, and uppercase tracked labels.
+  Noto Nastaliq Urdu is subset strictly to "تقویٰ".
 */
 .font-display,
 h1,
-h2,
-h3,
-h4 {
+h2 {
   font-family: var(--font-display);
   font-feature-settings: 'onum' 1, 'kern' 1, 'liga' 1;
 }
 
-.font-label {
-  font-family: var(--font-label);
+.font-label,
+.t-label {
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  font-weight: 400;
+  letter-spacing: 0.2em;
 }
 
 .font-urdu {
   font-family: var(--font-urdu);
   font-weight: 400;
-  line-height: 1.8;
+  line-height: 1.5;
 }

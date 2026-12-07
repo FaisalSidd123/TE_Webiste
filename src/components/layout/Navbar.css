@@ -5,24 +5,23 @@
   right: 0;
   z-index: 100;
   height: var(--nav-h);
-  color: var(--text-dark);
+  color: var(--ivory);
   border-bottom: 1px solid transparent;
   transition:
-    transform 0.4s var(--ease-out),
-    background-color 0.4s var(--ease-out),
-    border-color 0.4s var(--ease-out),
-    backdrop-filter 0.4s var(--ease-out);
+    transform 0.45s var(--ease-expo),
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    color 0.4s ease;
 }
 
 .nav.is-solid {
-  background-color: rgba(250, 248, 245, 0.94);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border-bottom-color: var(--line-light);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  background-color: rgba(247, 243, 236, 0.85);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom-color: var(--stone);
+  color: var(--ink);
 }
 
-/* Keyboard users tabbing into the bar always see it */
 .nav.is-hidden:not(:focus-within) {
   transform: translateY(-100%);
 }
@@ -32,6 +31,7 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border-bottom-color: transparent;
+  color: var(--ivory);
 }
 
 .nav__inner {
@@ -46,7 +46,7 @@
   justify-self: start;
 }
 
-/* --- Desktop links (Centered) ------------------------------------------- */
+/* --- Center rolling nav links ------------------------------------------- */
 .nav__links {
   justify-self: center;
 }
@@ -54,48 +54,57 @@
 .nav__links ul {
   display: flex;
   align-items: center;
-  gap: clamp(22px, 2.2vw, 36px);
+  gap: clamp(20px, 2.2vw, 36px);
 }
 
 .nav__link {
   position: relative;
-  display: inline-block;
-  padding: 6px 0;
-  font-family: var(--font-label);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
+  font-weight: 600;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--text-dark);
-  transition: color 0.3s var(--ease-out);
+  color: inherit;
 }
 
-.nav__link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0.12em;
-  bottom: 2px;
-  height: 1.5px;
-  background: var(--gold-500);
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 0.4s var(--ease-expo);
+.nav__roll {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: 1.3em;
+  line-height: 1.3em;
 }
 
-.nav__link:hover::after,
-.nav__link:focus-visible::after,
-.nav__link.is-active::after {
-  transform: scaleX(1);
-  transform-origin: left center;
+.nav__roll span {
+  display: block;
+  transition: transform 0.45s var(--ease-expo), color 0.3s ease;
 }
 
-.nav__link:hover,
-.nav__link.is-active {
-  color: var(--gold-700);
+.nav__roll span:last-child {
+  color: var(--gold-light);
 }
 
-/* --- Right side --------------------------------------------------------- */
+.nav.is-solid .nav__roll span:last-child {
+  color: var(--gold);
+}
+
+.nav__link:hover .nav__roll span,
+.nav__link:focus-visible .nav__roll span {
+  transform: translateY(-100%);
+}
+
+.nav__link.is-active .nav__roll span:first-child {
+  color: var(--gold-light);
+}
+
+.nav.is-solid .nav__link.is-active .nav__roll span:first-child {
+  color: var(--gold);
+}
+
+/* --- Right CTA pill ----------------------------------------------------- */
 .nav__end {
   justify-self: end;
   display: flex;
@@ -103,30 +112,11 @@
 }
 
 .nav__cta.mbtn {
-  min-height: 42px;
-  padding: 0 22px;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  border-radius: var(--radius-sm);
-  border-color: var(--gold-700);
-  color: var(--gold-900);
+  height: 46px;
+  padding: 0 24px;
 }
 
-.nav__cta.mbtn:hover {
-  background: var(--gold-700);
-  color: var(--white);
-  border-color: var(--gold-700);
-}
-
-@media (max-width: 1024px) {
-  .nav__inner {
-    display: flex;
-    justify-content: space-between;
-  }
-}
-
-/* --- Hamburger: two thin lines that morph into an X --------------------- */
+/* --- Hamburger ---------------------------------------------------------- */
 .nav__toggle {
   position: relative;
   width: 44px;
@@ -139,10 +129,8 @@
   left: 8px;
   right: 8px;
   height: 1.5px;
-  background: var(--text-dark);
-  transition:
-    transform 0.5s var(--ease-expo),
-    background-color 0.3s var(--ease-out);
+  background: currentColor;
+  transition: transform 0.5s var(--ease-expo), background-color 0.3s ease;
 }
 
 .nav__toggle-line:first-child {
@@ -154,10 +142,6 @@
   left: 16px;
 }
 
-.nav__toggle:hover .nav__toggle-line {
-  background: var(--gold-700);
-}
-
 .nav__toggle[aria-expanded='true'] .nav__toggle-line:first-child {
   transform: rotate(45deg);
 }
@@ -165,4 +149,11 @@
 .nav__toggle[aria-expanded='true'] .nav__toggle-line:last-child {
   left: 8px;
   transform: rotate(-45deg);
+}
+
+@media (max-width: 1024px) {
+  .nav__inner {
+    display: flex;
+    justify-content: space-between;
+  }
 }

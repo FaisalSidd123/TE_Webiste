@@ -1,84 +1,64 @@
 /* ==========================================================================
-   Taqwa Enterprises — Design Tokens (Luxury Light Architectural Theme)
+   Taqwa Enterprises — Design Tokens (Awwwards Luxury Editorial System)
    ========================================================================== */
 :root {
-  /* Light Theme Surfaces (Core) */
-  --white: #ffffff;
-  --ivory: #faf8f5;
-  /* Primary light background: serene, warm alabaster */
-  --sand: #f3efe6;
-  /* Subtle contrast background for cards and alternate sections */
-  --sand-dark: #eae3d5;
+  /* Core Palette */
+  --ivory: #F7F3EC;
+  --sand: #EDE5D8;
+  --stone: #D9CDB8;
+  --ink: #14110D;
+  --ink-2: #1E1A15;
+  --ink-soft: #3A332B;
+  --muted: #7A6F62;
+  --muted-light: #B8AE9F;
+  --gold: #A8822F;
+  --gold-light: #D4B26A;
+  --gold-grad: linear-gradient(135deg, #D9B86C 0%, #A8822F 55%, #7E5F1F 100%);
 
-  /* Dark Theme Surfaces (Selective accent sections: Final CTA, Footer) */
-  --ink: #121110;
-  /* Rich warm onyx / deep charcoal */
-  --ink-2: #1b1917;
-  /* Raised dark surface */
-  --ink-3: #2a2723;
-  /* Subtle dark border */
+  /* Semantic Aliases for Internal Consistency */
+  --white: #FFFFFF;
+  --text-dark: var(--ink);
+  --text-light: var(--ivory);
+  --line-light: var(--stone);
+  --line-dark: rgba(212, 178, 106, 0.2);
+  --success: #5E7D5A;
+  --error: #A3473B;
 
-  /* Text Colors */
-  --text-dark: #181614;
-  /* Primary body and heading text on light */
-  --text-muted: #5e5850;
-  /* Secondary / subtitle text on light (high AA contrast) */
-  --stone: #787168;
-  /* Subtle meta / label text */
-  --text-light: #f5f2eb;
-  /* Text on dark sections */
-  --text-light-muted: #a39c91;
-
-  /* Architectural Gold & Bronze Palette (Refined, no harsh neon yellow) */
-  --gold-100: #f6ecbe;
-  --gold-300: #dfbf6d;
-  --gold-500: #c39738;
-  /* Core refined brand gold */
-  --gold-700: #9e7422;
-  /* Deep bronze gold for light backgrounds */
-  --gold-900: #745214;
-  /* Dark bronze for high-contrast typography */
-
-  --success: #4e734a;
-  --error: #a84236;
-
-  /* Gold Gradients */
-  --gold-gradient: linear-gradient(105deg, #dfbf6d 0%, #c39738 50%, #9e7422 100%);
-  --gold-gradient-deep: linear-gradient(105deg, #b88928 0%, #9e7422 60%, #745214 100%);
-
-  /* Borders & Dividers */
-  --line-light: rgba(24, 22, 20, 0.09);
-  --line-dark: rgba(255, 255, 255, 0.1);
-  --line-gold: rgba(195, 151, 56, 0.35);
-
-  /* Typography — Luxury Editorial & Architectural */
+  /* Typography */
   --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
-  --font-label: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-label: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-urdu: 'Noto Nastaliq Urdu', serif;
 
-  /* Well-proportioned Type Scale */
-  --fs-hero: clamp(2.5rem, 5vw, 4.4rem);
-  --fs-h2: clamp(2rem, 3.6vw, 3.2rem);
-  --fs-h3: clamp(1.25rem, 1.8vw, 1.75rem);
-  --fs-body: clamp(0.95rem, 1vw, 1.05rem);
-  --fs-label: 0.74rem;
-  --tracking-label: 0.12em;
+  /* Fluid Type Scale */
+  --fs-hero: clamp(3.5rem, 9vw, 9.5rem);
+  --fs-h2: clamp(2.5rem, 5.5vw, 5.5rem);
+  --fs-h3: clamp(1.5rem, 2.4vw, 2.25rem);
+  --fs-lead: clamp(1.125rem, 1.4vw, 1.375rem);
+  --fs-body: 1.0625rem;
+  --fs-label: 0.75rem;
 
-  /* Layout & Architectural Radii */
-  --max-w: 1280px;
-  --gutter: clamp(20px, 4.5vw, 72px);
-  --section-py: clamp(80px, 11vh, 140px);
+  /* Spacing & Grid (8px base) */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --space-12: 96px;
+  --space-16: 128px;
+
+  --max-w: 1440px;
+  --gutter: clamp(20px, 5vw, 80px);
+  --section-py: clamp(96px, 14vh, 180px);
   --nav-h: 84px;
-  --radius-sm: 6px;
-  --radius-md: 14px;
-  --radius-lg: 24px;
-  --radius-xl: 36px;
-  --radius-canopy: 48px;
-  --radius: 8px;
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
-  --ease-inout: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  /* Radii */
+  --radius-sheet: 32px;
+  --radius-card: 24px;
+  --radius-pill: 999px;
+
+  /* Motion Curves */
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
 }

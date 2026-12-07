@@ -1,9 +1,9 @@
 import { useState, useRef } from 'react';
 import { gsap, useGSAP } from '../lib/gsap';
-import { prefersReducedMotion } from '../lib/motion';
+import { EASE_EXPO, START_ENTER, prefersReducedMotion } from '../lib/motion';
 import { FAQS } from '../data/faqs';
-import { CONTACT } from '../data/contact';
-import SectionLabel from '../components/ui/SectionLabel';
+import { SITE_CONFIG } from '../config/site';
+import SectionHeading from '../components/ui/SectionHeading';
 import AccordionItem from '../components/ui/Accordion';
 import Icon from '../components/ui/Icon';
 import './FAQ.css';
@@ -14,28 +14,39 @@ export default function FAQ() {
 
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
       const root = rootRef.current;
+      if (!root) return undefined;
       const items = root.querySelectorAll('.accordion-item');
+
+      if (prefersReducedMotion()) {
+        gsap.fromTo(
+          items,
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.4, scrollTrigger: { trigger: root, start: START_ENTER, once: true } },
+        );
+        return undefined;
+      }
 
       gsap.fromTo(
         items,
-        { opacity: 0, y: 25 },
+        { autoAlpha: 0, y: 24 },
         {
-          opacity: 1,
+          autoAlpha: 1,
           y: 0,
           duration: 0.8,
-          stagger: 0.1,
-          ease: 'power3.out',
+          stagger: 0.06,
+          ease: EASE_EXPO,
           scrollTrigger: {
             trigger: root.querySelector('.faq__right'),
-            start: 'top 80%',
+            start: START_ENTER,
             once: true,
           },
-        }
+        },
       );
+
+      return undefined;
     },
-    { scope: rootRef }
+    { scope: rootRef },
   );
 
   const toggleItem = (id) => {
@@ -43,38 +54,39 @@ export default function FAQ() {
   };
 
   return (
-    <section id="faq" ref={rootRef} className="faq section theme-ivory" aria-labelledby="faq-title">
+    <section id="faq" ref={rootRef} className="faq section theme-sand" aria-labelledby="faq-title">
       <div className="container">
         <div className="faq__layout">
-          {/* Left Column: Heading and direct WhatsApp support prompt */}
+          {/* Left Sticky Column */}
           <div className="faq__left">
             <div className="faq__sticky">
-              <SectionLabel label="09 / INQUIRIES" className="faq__label" />
+              <SectionHeading index="09" label="Inquiries" titleId="faq-title">
+                Questions, <em>answered</em>.
+              </SectionHeading>
 
-              <h2 id="faq-title" className="faq__title t-h2">
-                Questions, <em className="t-accent text-gold">answered</em>.
-              </h2>
-
-              <p className="faq__sub t-body">
-                We believe in total transparency. If your question is not covered below, our partners are readily available
-                to assist you.
+              <p className="faq__sub t-lead">
+                Complete clarity before any commitment. Reach our senior partners directly for personalized guidance.
               </p>
 
-              <div className="faq__direct">
-                <span className="faq__direct-prompt t-label">Still unsure? Talk to us directly.</span>
-                <a
-                  href={CONTACT.whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="faq__wa-link"
-                >
-                  <Icon name="whatsapp" size={18} /> Chat with a Senior Advisor
-                </a>
-              </div>
+              <a
+                href={SITE_CONFIG.contact.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="faq__wa-card editorial-card"
+              >
+                <div className="faq__wa-head">
+                  <Icon name="whatsapp" size={22} strokeWidth={1.25} className="faq__wa-icon" />
+                  <span className="t-label">Direct Line</span>
+                </div>
+                <span className="faq__wa-title t-h3">Chat with a Senior Advisor</span>
+                <span className="faq__wa-cta t-label">
+                  Start conversation <Icon name="arrowRight" size={14} strokeWidth={1.5} />
+                </span>
+              </a>
             </div>
           </div>
 
-          {/* Right Column: 7 Accordion items */}
+          {/* Right Column: Single-open Accordion */}
           <div className="faq__right">
             <div className="faq__list" role="region" aria-label="Frequently Asked Questions">
               {FAQS.map((faq) => (

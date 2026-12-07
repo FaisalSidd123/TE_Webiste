@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Reset
+   Reset & Base
    ========================================================================== */
 *,
 *::before,
@@ -10,15 +10,17 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--ink);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   background: var(--ivory);
-  color: var(--text-dark);
+  color: var(--ink-soft);
   font-family: var(--font-body);
   font-size: var(--fs-body);
+  font-weight: 400;
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -76,12 +78,12 @@ textarea {
 }
 
 ::selection {
-  background: var(--gold-500);
-  color: var(--ink);
+  background: var(--gold);
+  color: var(--ivory);
 }
 
 :focus-visible {
-  outline: 2px solid var(--gold-500);
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 
@@ -111,7 +113,7 @@ html.is-scroll-locked body {
 }
 
 /* ==========================================================================
-   Layout helpers
+   Layout & Section Themes
    ========================================================================== */
 .container {
   width: 100%;
@@ -125,105 +127,149 @@ html.is-scroll-locked body {
   padding-block: var(--section-py);
 }
 
-.theme-white {
-  background: var(--white);
-  color: var(--text-dark);
-  --line: var(--line-light);
-  --muted: var(--text-muted);
-  --accent-text: var(--gold-700);
-}
-
 .theme-ivory {
   background: var(--ivory);
-  color: var(--text-dark);
-  --line: var(--line-light);
-  --muted: var(--text-muted);
-  --accent-text: var(--gold-700);
+  color: var(--ink-soft);
+  --surface-text: var(--ink);
+  --surface-body: var(--ink-soft);
+  --surface-muted: var(--muted);
+  --surface-line: var(--stone);
+  --surface-gold: var(--gold);
 }
 
 .theme-sand {
   background: var(--sand);
-  color: var(--text-dark);
-  --line: var(--line-light);
-  --muted: var(--text-muted);
-  --accent-text: var(--gold-700);
+  color: var(--ink-soft);
+  --surface-text: var(--ink);
+  --surface-body: var(--ink-soft);
+  --surface-muted: var(--muted);
+  --surface-line: var(--stone);
+  --surface-gold: var(--gold);
 }
 
 .theme-ink {
   background: var(--ink);
-  color: var(--text-light);
-  --line: var(--line-dark);
-  --muted: var(--text-light-muted);
-  --accent-text: var(--gold-300);
+  color: var(--ivory);
+  --surface-text: var(--ivory);
+  --surface-body: rgba(247, 243, 236, 0.85);
+  --surface-muted: var(--muted-light);
+  --surface-line: rgba(212, 178, 106, 0.2);
+  --surface-gold: var(--gold-light);
 }
 
 /* ==========================================================================
-   Typography
+   Section Sheet Stacking Architecture
+   ========================================================================== */
+.sheet {
+  position: relative;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  overflow: clip;
+  transform-origin: center top;
+  will-change: transform, border-radius;
+}
+
+.sheet--flat-top {
+  border-radius: 0;
+}
+
+.sheet__scrim {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+@media (max-width: 767px) {
+  .sheet {
+    border-radius: 24px 24px 0 0;
+  }
+  .sheet--flat-top {
+    border-radius: 0;
+  }
+}
+
+/* ==========================================================================
+   Typography Helpers
    ========================================================================== */
 .t-hero {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 500;
   font-size: var(--fs-hero);
-  line-height: 0.95;
-  letter-spacing: -0.015em;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
 }
 
 .t-h2 {
   font-family: var(--font-display);
   font-weight: 500;
   font-size: var(--fs-h2);
-  line-height: 1.02;
-  letter-spacing: -0.01em;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--surface-text, var(--ink));
 }
 
 .t-h3 {
-  font-family: var(--font-display);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-weight: 500;
   font-size: var(--fs-h3);
   line-height: 1.15;
+  color: var(--surface-text, var(--ink));
+}
+
+.t-lead {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--surface-body, var(--ink-soft));
+  max-width: 60ch;
 }
 
 .t-body {
+  font-family: var(--font-body);
+  font-weight: 400;
   font-size: var(--fs-body);
   line-height: 1.7;
-  max-width: 62ch;
+  color: var(--surface-body, var(--ink-soft));
+  max-width: 60ch;
 }
 
-.t-muted {
-  color: var(--muted, var(--stone));
+.t-caption {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--surface-muted, var(--muted));
 }
 
 .t-label {
-  font-family: var(--font-label);
+  font-family: var(--font-body);
   font-size: var(--fs-label);
-  font-weight: 400;
-  letter-spacing: var(--tracking-label);
+  font-weight: 600;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--accent-text, var(--gold-500));
+  color: var(--surface-gold, var(--gold));
 }
 
-/* Italic accent word inside a headline: Cormorant italic + gold gradient fill */
+/* Italic serif accent word inside headlines */
 .t-accent {
+  font-family: var(--font-display);
   font-style: italic;
   font-weight: 500;
 }
 
-/* Gradient used for gold text; deeper on light themes for contrast */
-:root,
-.theme-white,
-.theme-ivory,
-.theme-sand {
-  --text-gold: var(--gold-gradient-deep);
+.text-gold {
+  color: var(--gold);
 }
 
-.theme-ink {
-  --text-gold: var(--gold-gradient);
+.theme-ink .text-gold {
+  color: var(--gold-light);
 }
 
-.text-gold,
-.text-gold .word,
-.text-gold .char {
-  background-image: var(--text-gold);
+.text-gold-grad {
+  background-image: var(--gold-grad);
   background-size: 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -231,45 +277,12 @@ html.is-scroll-locked body {
   -webkit-text-fill-color: transparent;
 }
 
-/* Italic glyphs overhang their box; give clipped gradient text room */
-.t-accent.text-gold,
-.t-accent.text-gold .word {
-  padding-right: 0.08em;
-  margin-right: -0.04em;
-}
-
-/* One-time sheen sweep across gradient text. Add class `.is-sheening` to run it. */
-.sheen.is-sheening,
-.sheen.is-sheening .word,
-.sheen.is-sheening .char {
-  background-image:
-    linear-gradient(110deg, transparent 35%, rgba(255, 252, 235, 0.95) 50%, transparent 65%),
-    var(--text-gold);
-  background-size: 250% 100%, 100% 100%;
-  background-repeat: no-repeat;
-  animation: sheen 1.4s var(--ease-inout) forwards;
-}
-
-@keyframes sheen {
-  from {
-    background-position: 160% 0, 0 0;
-  }
-  to {
-    background-position: -60% 0, 0 0;
-  }
-}
-
-/* ==========================================================================
-   Split-text masks (used by RevealText)
-   ========================================================================== */
+/* Text line mask for SplitText reveals */
 .rt-mask {
   display: block;
   overflow: hidden;
-  /* room for descenders and italic overhang without clipping */
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
-  padding-inline: 0.06em;
-  margin-inline: -0.06em;
 }
 
 .rt-mask--inline {
@@ -277,31 +290,20 @@ html.is-scroll-locked body {
   vertical-align: top;
 }
 
-/* ==========================================================================
-   Architectural Curved Sections & Card Templates
-   ========================================================================== */
-.section--curved-top {
-  border-radius: clamp(24px, 3.5vw, 44px) clamp(24px, 3.5vw, 44px) 0 0;
-  margin-top: 0;
-  position: relative;
-  border-top: 1px solid var(--line-light);
+/* Card Primitive */
+.editorial-card {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--stone);
+  overflow: hidden;
+  transition: transform 0.6s var(--ease-expo);
 }
 
-.card-curved {
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--line);
-  background: var(--white);
-  transition: transform 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out), border-color 0.4s;
-}
-
-.card-curved:hover {
-  transform: translateY(-4px);
-  border-color: var(--line-gold);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.06);
+.editorial-card:hover {
+  transform: translateY(-6px);
 }
 
 /* ==========================================================================
-   Accessibility
+   Accessibility & Reduced Motion
    ========================================================================== */
 .sr-only {
   position: absolute !important;
@@ -317,14 +319,16 @@ html.is-scroll-locked body {
 
 .skip-link {
   position: fixed;
-  top: 12px;
-  left: 12px;
+  top: 16px;
+  left: 16px;
   z-index: 10000;
-  padding: 10px 16px;
-  background: var(--gold-500);
-  color: var(--ink);
-  font-family: var(--font-label);
-  font-size: 0.8rem;
+  padding: 12px 24px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--ivory);
+  font-family: var(--font-body);
+  font-size: var(--fs-label);
+  font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   transform: translateY(-200%);
@@ -334,13 +338,19 @@ html.is-scroll-locked body {
   transform: none;
 }
 
+@media (max-width: 767px) {
+  body {
+    font-size: 1rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.3s !important;
+    transition-duration: 0.2s !important;
     scroll-behavior: auto !important;
   }
 }

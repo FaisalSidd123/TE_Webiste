@@ -38,7 +38,7 @@ export default function App() {
           <Route path="*" element={<Home />} />
         </Routes>
         <Footer />
-        <WhatsAppFloat />
+        <WhatsAppFloat hidden={loading} />
         <GrainOverlay />
         <Cursor />
       </IntroContext.Provider>

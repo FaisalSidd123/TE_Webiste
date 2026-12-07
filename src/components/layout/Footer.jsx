@@ -3,59 +3,47 @@ import { Link } from 'react-router-dom';
 import { gsap, useGSAP } from '../../lib/gsap';
 import { scrollToTarget } from '../../lib/smoothScroll';
 import { prefersReducedMotion } from '../../lib/motion';
-import { CONTACT, SOCIALS } from '../../data/contact';
+import { SITE_CONFIG } from '../../config/site';
 import { NAV_LINKS } from '../../data/navigation';
 import { SERVICES } from '../../data/services';
-import StarLattice from '../brand/StarLattice';
-import GroundLine from '../brand/GroundLine';
+import { AREAS } from '../../data/areas';
 import Button from '../ui/Button';
 import Icon from '../ui/Icon';
 import './Footer.css';
 
 export default function Footer() {
   const rootRef = useRef(null);
+  const { contact, socials } = SITE_CONFIG;
 
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
       const root = rootRef.current;
-      const letters = root.querySelectorAll('.footer-wordmark__letter');
-      const wordmark = root.querySelector('.footer-wordmark__text');
+      if (!root) return undefined;
+      const fillEl = root.querySelector('.footer__wordmark-fill');
 
-      // Letters rise from behind the ground line
-      gsap.fromTo(
-        letters,
-        { yPercent: 110 },
-        {
-          yPercent: 0,
-          duration: 1.2,
-          stagger: 0.08,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: wordmark,
-            start: 'top 90%',
-            once: true,
-          },
-        }
-      );
+      if (!fillEl || prefersReducedMotion()) {
+        if (fillEl) gsap.set(fillEl, { clipPath: 'inset(0% 0% 0% 0%)' });
+        return undefined;
+      }
 
-      // Outline fill with gold gradient scrubbed as user reaches the very bottom
       gsap.fromTo(
-        wordmark,
-        { '--fill-progress': '0%' },
+        fillEl,
+        { clipPath: 'inset(100% 0% 0% 0%)' },
         {
-          '--fill-progress': '100%',
+          clipPath: 'inset(0% 0% 0% 0%)',
           ease: 'none',
           scrollTrigger: {
-            trigger: root,
-            start: 'top 60%',
+            trigger: root.querySelector('.footer__wordmark-wrap'),
+            start: 'top 90%',
             end: 'bottom bottom',
-            scrub: 1,
+            scrub: true,
           },
-        }
+        },
       );
+
+      return undefined;
     },
-    { scope: rootRef }
+    { scope: rootRef },
   );
 
   const backToTop = (e) => {
@@ -69,85 +57,89 @@ export default function Footer() {
   };
 
   return (
-    <footer ref={rootRef} className="footer theme-ink" aria-labelledby="footer-title">
-      <StarLattice opacity={0.04} />
-
+    <footer ref={rootRef} className="footer sheet theme-ink" aria-labelledby="footer-ready">
       <div className="container footer__container">
-        {/* Top CTA Row */}
+        {/* Top Row */}
         <div className="footer__top">
-          <p className="footer__ready t-h3">Ready when you are.</p>
+          <h2 id="footer-ready" className="footer__ready t-h2">
+            Ready when you <em>are</em>.
+          </h2>
           <Button href="#contact" onClick={navTo('contact')} variant="gold">
             Book a Consultation
           </Button>
         </div>
 
-        <GroundLine variant="solid" className="footer__divider" />
-
         {/* 4 Columns */}
         <div className="footer__grid">
-          {/* Col 1: Brand */}
-          <div className="footer__col footer__col--brand">
-            <img
-              src="/brand/taqwa-logo-dark-bg.png"
-              alt="Taqwa Enterprises"
-              className="footer__logo"
-              width="180"
-              height="60"
-            />
-            <p className="footer__desc t-body">
-              Premier real estate agency and property consultancy based in Karachi. Guided by mindfulness, integrity, and
-              results you deserve.
-            </p>
-          </div>
-
-          {/* Col 2: Quick Links */}
           <div className="footer__col">
-            <h4 className="footer__heading t-label">Quick Links</h4>
+            <h3 className="footer__heading t-label">Navigation</h3>
             <ul className="footer__list">
               {NAV_LINKS.map((link) => (
                 <li key={link.id}>
                   <a href={`#${link.id}`} onClick={navTo(link.id)} className="footer__link">
-                    {link.label}
+                    <span className="footer__roll" aria-hidden="true">
+                      <span>{link.label}</span>
+                      <span>{link.label}</span>
+                    </span>
+                    <span className="sr-only">{link.label}</span>
                   </a>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Col 3: Services */}
           <div className="footer__col">
-            <h4 className="footer__heading t-label">Services</h4>
+            <h3 className="footer__heading t-label">Advisory</h3>
             <ul className="footer__list">
               {SERVICES.slice(0, 5).map((srv) => (
                 <li key={srv.id}>
                   <a href="#services" onClick={navTo('services')} className="footer__link">
-                    {srv.title}
+                    <span className="footer__roll" aria-hidden="true">
+                      <span>{srv.title}</span>
+                      <span>{srv.title}</span>
+                    </span>
+                    <span className="sr-only">{srv.title}</span>
                   </a>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Col 4: Contact & Socials */}
           <div className="footer__col">
-            <h4 className="footer__heading t-label">Contact</h4>
+            <h3 className="footer__heading t-label">Enclaves</h3>
+            <ul className="footer__list">
+              {AREAS.slice(0, 5).map((area) => (
+                <li key={area.id}>
+                  <a href="#areas" onClick={navTo('areas')} className="footer__link">
+                    <span className="footer__roll" aria-hidden="true">
+                      <span>{area.name}</span>
+                      <span>{area.name}</span>
+                    </span>
+                    <span className="sr-only">{area.name}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="footer__col">
+            <h3 className="footer__heading t-label">Connect</h3>
             <address className="footer__address">
-              <p>{CONTACT.address}</p>
+              <p>{contact.address}</p>
               <p>
-                <a href={CONTACT.phoneHref} className="footer__link">
-                  {CONTACT.phoneDisplay}
+                <a href={contact.phoneHref} className="footer__link-plain">
+                  {contact.phoneDisplay}
                 </a>
               </p>
               <p>
-                <a href={`mailto:${CONTACT.email}`} className="footer__link">
-                  {CONTACT.email}
+                <a href={`mailto:${contact.email}`} className="footer__link-plain">
+                  {contact.email}
                 </a>
               </p>
-              <p className="footer__hours">{CONTACT.hours}</p>
             </address>
 
-            <div className="footer__socials" aria-label="Social media links">
-              {SOCIALS.map((soc) => (
+            <div className="footer__socials" aria-label="Social media">
+              {socials.map((soc) => (
                 <a
                   key={soc.name}
                   href={soc.href}
@@ -156,36 +148,29 @@ export default function Footer() {
                   className="footer__soc-btn"
                   aria-label={soc.name}
                 >
-                  <Icon name={soc.icon} size={18} />
+                  <Icon name={soc.icon} size={18} strokeWidth={1.25} />
                 </a>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Giant wordmark rising from ground line */}
-        <div className="footer-wordmark-wrap">
-          <GroundLine variant="gradient" className="footer__bottom-line" />
-          <div className="footer-wordmark" aria-hidden="true">
-            <div className="footer-wordmark__text">
-              {'TAQWA'.split('').map((char, i) => (
-                <span key={i} className="footer-wordmark__mask">
-                  <span className="footer-wordmark__letter">{char}</span>
-                </span>
-              ))}
-            </div>
-          </div>
+        {/* Giant TAQWA outline wordmark filling bottom-to-top with scroll */}
+        <div className="footer__wordmark-wrap" aria-hidden="true">
+          <div className="footer__wordmark-outline">TAQWA</div>
+          <div className="footer__wordmark-fill text-gold-grad">TAQWA</div>
         </div>
 
-        {/* Very bottom bar */}
-        <div className="footer__bottom-bar">
-          <p className="footer__copy">© 2026 Taqwa Enterprises. All rights reserved.</p>
+        {/* Bottom Bar */}
+        <div className="footer__bottom">
+          <p className="footer__copy t-caption">© 2026 Taqwa Enterprises. All rights reserved.</p>
           <div className="footer__bottom-links">
-            <Link to="/privacy" className="footer__link">
+            <Link to="/privacy" className="footer__link-plain t-label">
               Privacy
             </Link>
-            <a href="#top" onClick={backToTop} className="footer__link footer__back-top">
-              Back to top ↑
+            <a href="#top" onClick={backToTop} className="footer__link-plain t-label footer__top-btn">
+              <span>Back to top</span>
+              <Icon name="arrowUp" size={14} strokeWidth={1.5} />
             </a>
           </div>
         </div>

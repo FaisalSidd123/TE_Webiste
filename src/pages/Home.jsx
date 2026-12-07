@@ -3,11 +3,11 @@ import { useLocation } from 'react-router-dom';
 import { scrollToTarget } from '../lib/smoothScroll';
 import { useIntro } from '../hooks/useIntro';
 
+import Sheet from '../components/layout/Sheet';
 import Hero from '../sections/Hero';
-import LocationsMarquee from '../sections/LocationsMarquee';
 import About from '../sections/About';
-import Divisions from '../sections/Divisions';
 import Services from '../sections/Services';
+import Divisions from '../sections/Divisions';
 import Process from '../sections/Process';
 import Properties from '../sections/Properties';
 import Showcase from '../sections/Showcase';
@@ -23,7 +23,6 @@ export default function Home() {
   const { hash } = useLocation();
   const { ready } = useIntro();
 
-  // Arriving with "/#section" (e.g. from /privacy): scroll there once the preloader has gone.
   useEffect(() => {
     if (!ready || !hash) return undefined;
     const id = requestAnimationFrame(() => {
@@ -35,50 +34,75 @@ export default function Home() {
 
   return (
     <main id="main">
-      {/* 02. Hero (Ink) */}
-      <Hero />
+      {/* 1. Hero -> stacks into About */}
+      <Sheet stack flatTop zIndex={1}>
+        <Hero />
+      </Sheet>
 
-      {/* 03. Locations Marquee (Transition Band) */}
-      <LocationsMarquee />
+      {/* 2. About (--ivory) -> stacks into Services */}
+      <Sheet stack zIndex={2}>
+        <About />
+      </Sheet>
 
-      {/* 04. About: The Taqwa Principle (Ivory) */}
-      <About />
+      {/* 3. Services (--ink) */}
+      <Sheet zIndex={3}>
+        <Services />
+      </Sheet>
 
-      {/* 05. Two Practice Areas: Residential / Commercial (Ink) */}
-      <Divisions />
+      {/* 4. Residential / Commercial Split */}
+      <Sheet zIndex={4}>
+        <Divisions />
+      </Sheet>
 
-      {/* 06. Services: Horizontal Gallery (Sand) */}
-      <Services />
+      {/* 5. Process (--sand) -> stacks into Properties */}
+      <Sheet stack zIndex={5}>
+        <Process />
+      </Sheet>
 
-      {/* 07. Process: From Search to Settlement (Ink) */}
-      <Process />
+      {/* 6. Properties (--ivory) */}
+      <Sheet zIndex={6}>
+        <Properties />
+      </Sheet>
 
-      {/* 08. Featured Properties: Handpicked for You (Ivory) */}
-      <Properties />
+      {/* 7. Showcase (--ink) -> stacks into Stats */}
+      <Sheet stack zIndex={7}>
+        <Showcase />
+      </Sheet>
 
-      {/* 09. Signature Mandates Showcase: Curated Acquisitions (Ink) */}
-      <Showcase />
+      {/* 8. Stats (--ivory, single band) */}
+      <Sheet zIndex={8}>
+        <Numbers />
+      </Sheet>
 
-      {/* 10. Numbers Band (Ink) */}
-      <Numbers />
+      {/* 9. Comparison (--sand) */}
+      <Sheet zIndex={9}>
+        <Difference />
+      </Sheet>
 
-      {/* 11. The Taqwa Difference (Ivory) */}
-      <Difference />
+      {/* 10. Testimonials (dark photo) -> stacks into Locations */}
+      <Sheet stack zIndex={10}>
+        <Testimonials />
+      </Sheet>
 
-      {/* 12. Testimonials: In Their Words (Sand) */}
-      <Testimonials />
+      {/* 11. Locations (--ivory) */}
+      <Sheet zIndex={11}>
+        <Areas />
+      </Sheet>
 
-      {/* 13. Areas We Serve (Ink) */}
-      <Areas />
+      {/* 12. FAQ (--sand) -> stacks into Final CTA */}
+      <Sheet stack zIndex={12}>
+        <FAQ />
+      </Sheet>
 
-      {/* 14. FAQ: Questions, Answered (Ivory) */}
-      <FAQ />
+      {/* 13. Final CTA (--ink) */}
+      <Sheet zIndex={13}>
+        <FinalCTA />
+      </Sheet>
 
-      {/* 15. Final CTA: Let's Build What You Deserve (Ink) */}
-      <FinalCTA />
-
-      {/* 16. Contact: Visit, Call, or Write (Ivory) */}
-      <Contact />
+      {/* 14. Contact (--ivory) */}
+      <Sheet zIndex={14}>
+        <Contact />
+      </Sheet>
     </main>
   );
 }

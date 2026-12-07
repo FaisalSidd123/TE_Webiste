@@ -1,49 +1,51 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { gsap } from '../../lib/gsap';
-import { prefersReducedMotion } from '../../lib/motion';
+import { EASE_EXPO, prefersReducedMotion } from '../../lib/motion';
 import './Accordion.css';
 
 export default function AccordionItem({ question, answer, isOpen, onToggle, id }) {
   const contentRef = useRef(null);
+  const firstRender = useRef(true);
 
-  const toggle = () => {
-    if (prefersReducedMotion()) {
-      onToggle();
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+
+    if (firstRender.current) {
+      firstRender.current = false;
+      gsap.set(el, { height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 });
       return;
     }
 
-    const el = contentRef.current;
-    if (!isOpen) {
-      // Opening
-      onToggle();
-      gsap.fromTo(
-        el,
-        { height: 0, opacity: 0 },
-        {
-          height: 'auto',
-          opacity: 1,
-          duration: 0.5,
-          ease: 'power2.out',
-        }
-      );
+    if (prefersReducedMotion()) {
+      gsap.set(el, { height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 });
+      return;
+    }
+
+    gsap.killTweensOf(el);
+    if (isOpen) {
+      gsap.to(el, {
+        height: 'auto',
+        opacity: 1,
+        duration: 0.55,
+        ease: EASE_EXPO,
+      });
     } else {
-      // Closing
       gsap.to(el, {
         height: 0,
         opacity: 0,
-        duration: 0.35,
-        ease: 'power2.in',
-        onComplete: onToggle,
+        duration: 0.4,
+        ease: 'power2.inOut',
       });
     }
-  };
+  }, [isOpen]);
 
   return (
     <div className={`accordion-item ${isOpen ? 'is-open' : ''}`}>
       <button
         type="button"
         className="accordion-trigger"
-        onClick={toggle}
+        onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls={`faq-answer-${id}`}
         id={`faq-question-${id}`}
@@ -61,7 +63,6 @@ export default function AccordionItem({ question, answer, isOpen, onToggle, id }
         role="region"
         aria-labelledby={`faq-question-${id}`}
         className="accordion-content"
-        style={{ display: isOpen ? 'block' : 'none', height: isOpen ? 'auto' : 0 }}
       >
         <div className="accordion-body t-body">
           <p>{answer}</p>

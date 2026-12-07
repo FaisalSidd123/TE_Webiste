@@ -1,4 +1,4 @@
-// TODO: replace with client data — real client testimonials
+// TODO: replace with real client testimonial — do not publish sample names without client approval.
 export const TESTIMONIALS = [
   {
     id: 'test-1',

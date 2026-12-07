@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { gsap, useGSAP } from '../lib/gsap';
-import { prefersReducedMotion } from '../lib/motion';
+import { EASE_EXPO, EASE_INOUT, START_ENTER, prefersReducedMotion } from '../lib/motion';
 import { DIFFERENCE_ITEMS } from '../data/difference';
-import SectionLabel from '../components/ui/SectionLabel';
+import SectionHeading from '../components/ui/SectionHeading';
 import Icon from '../components/ui/Icon';
 import './Difference.css';
 
@@ -11,67 +11,82 @@ export default function Difference() {
 
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
       const root = rootRef.current;
+      if (!root) return undefined;
       const rows = root.querySelectorAll('.diff-row');
+
+      if (prefersReducedMotion()) {
+        gsap.fromTo(
+          rows,
+          { autoAlpha: 0 },
+          {
+            autoAlpha: 1,
+            duration: 0.4,
+            stagger: 0.06,
+            scrollTrigger: { trigger: root, start: START_ENTER, once: true },
+          },
+        );
+        return undefined;
+      }
 
       rows.forEach((row) => {
         const strike = row.querySelector('.diff-strike');
-        const rightText = row.querySelector('.diff-right');
+        const rightCell = row.querySelector('.diff-right__inner');
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: row,
-            start: 'top 85%',
+            start: 'top 86%',
             once: true,
           },
         });
 
-        tl.fromTo(strike, { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: 'power2.inOut' }).fromTo(
-          rightText,
-          { opacity: 0, x: 20 },
-          { opacity: 1, x: 0, duration: 0.6, ease: 'power3.out' },
-          '-=0.3'
+        tl.fromTo(strike, { scaleX: 0 }, { scaleX: 1, duration: 0.75, ease: EASE_INOUT }).fromTo(
+          rightCell,
+          { autoAlpha: 0, x: 24 },
+          { autoAlpha: 1, x: 0, duration: 0.75, ease: EASE_EXPO },
+          '-=0.25',
         );
       });
+
+      return undefined;
     },
-    { scope: rootRef }
+    { scope: rootRef },
   );
 
   return (
-    <section id="difference" ref={rootRef} className="difference section theme-ivory" aria-labelledby="diff-title">
+    <section id="difference" ref={rootRef} className="difference section theme-sand" aria-labelledby="diff-title">
       <div className="container">
-        <SectionLabel label="06 / DIFFERENCE" className="diff__label" />
+        <SectionHeading index="06" label="The Taqwa Difference" titleId="diff-title" className="diff__heading">
+          The usual way vs. <em>the Taqwa way</em>.
+        </SectionHeading>
 
-        <h2 id="diff-title" className="diff__title t-h2">
-          The usual way vs. <em className="t-accent text-gold">the Taqwa way</em>.
-        </h2>
-
-        <div className="diff-table">
-          {/* Table Headers */}
-          <div className="diff-header-row">
-            <span className="diff-col-header diff-col-header--left t-label">The Usual Way</span>
-            <span className="diff-col-header diff-col-header--right t-label">The Taqwa Way</span>
+        <div className="diff-board">
+          <div className="diff-head">
+            <span className="diff-head__usual t-label">The Usual Broker Way</span>
+            <span className="diff-head__taqwa t-label">The Taqwa Advisory Way</span>
           </div>
 
-          {/* Rows */}
-          {DIFFERENCE_ITEMS.map((item) => (
-            <div key={item.id} className="diff-row">
-              {/* Left Column: Usual */}
-              <div className="diff-left">
-                <span className="diff-text diff-text--usual">{item.usual}</span>
-                <span className="diff-strike" aria-hidden="true" />
-              </div>
-
-              {/* Right Column: Taqwa */}
-              <div className="diff-right">
-                <div className="diff-check">
-                  <Icon name="check" size={18} />
+          <div className="diff-rows">
+            {DIFFERENCE_ITEMS.map((item) => (
+              <div key={item.id} className="diff-row">
+                <div className="diff-left">
+                  <Icon name="x" size={16} strokeWidth={1.25} className="diff-x" />
+                  <span className="diff-usual-wrap">
+                    <span className="diff-usual t-body">{item.usual}</span>
+                    <span className="diff-strike" aria-hidden="true" />
+                  </span>
                 </div>
-                <span className="diff-text diff-text--taqwa">{item.taqwa}</span>
+
+                <div className="diff-right">
+                  <div className="diff-right__inner">
+                    <Icon name="check" size={18} strokeWidth={1.5} className="diff-check" />
+                    <span className="diff-taqwa t-body">{item.taqwa}</span>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>

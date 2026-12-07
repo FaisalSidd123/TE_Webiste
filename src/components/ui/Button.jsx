@@ -1,14 +1,16 @@
 import MagneticButton from '../motion/MagneticButton';
+import Icon from './Icon';
 import './Button.css';
 
 /**
- * Reusable Button component matching the architectural luxury theme.
- * Variants: 'gold' (default filled gold), 'outline', 'text'
+ * Reusable pill CTA button aligned with the design system.
+ * Variants: 'primary' | 'gold' | 'outline' | 'outline-light' | 'text'
  */
 export default function Button({
   children,
-  variant = 'gold',
+  variant = 'primary',
   magnetic = true,
+  arrow = true,
   href,
   onClick,
   type = 'button',
@@ -16,12 +18,13 @@ export default function Button({
   disabled = false,
   ...rest
 }) {
-  if (magnetic && (variant === 'gold' || variant === 'outline')) {
+  if (magnetic && variant !== 'text') {
     return (
       <MagneticButton
         href={href}
         onClick={onClick}
         variant={variant}
+        arrow={arrow}
         className={`btn btn--${variant} ${className}`}
         disabled={disabled}
         {...rest}
@@ -36,14 +39,16 @@ export default function Button({
   if (href) {
     return (
       <a href={href} onClick={onClick} className={classes} {...rest}>
-        {children}
+        <span>{children}</span>
+        {arrow && <Icon name="arrowRight" size={16} strokeWidth={1.5} className="btn__arrow" />}
       </a>
     );
   }
 
   return (
     <button type={type} onClick={onClick} className={classes} disabled={disabled} {...rest}>
-      {children}
+      <span>{children}</span>
+      {arrow && <Icon name="arrowRight" size={16} strokeWidth={1.5} className="btn__arrow" />}
     </button>
   );
 }

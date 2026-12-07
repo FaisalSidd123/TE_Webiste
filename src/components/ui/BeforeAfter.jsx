@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { gsap, useGSAP } from '../../lib/gsap';
-import { prefersReducedMotion } from '../../lib/motion';
+import { EASE_INOUT, prefersReducedMotion } from '../../lib/motion';
 import Icon from './Icon';
 import './BeforeAfter.css';
 
@@ -12,35 +12,45 @@ export default function BeforeAfter({
   className = '',
 }) {
   const containerRef = useRef(null);
-  const [sliderPos, setSliderPos] = useState(50); // percentage (0 - 100)
+  const [sliderPos, setSliderPos] = useState(50);
   const isDragging = useRef(false);
 
-  // Auto-animate handle from 90% to 50% once on enter to teach the interaction
+  // Clip-path wipe reveal whenever a new project image mounts, plus handle intro
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
-      const proxy = { val: 85 };
+      const el = containerRef.current;
+      if (!el) return undefined;
+
+      if (prefersReducedMotion()) {
+        gsap.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
+        return undefined;
+      }
+
+      gsap.fromTo(
+        el,
+        { clipPath: 'inset(0% 100% 0% 0% round 24px)' },
+        { clipPath: 'inset(0% 0% 0% 0% round 24px)', duration: 0.9, ease: EASE_INOUT },
+      );
+
+      const proxy = { val: 78 };
       gsap.to(proxy, {
         val: 50,
-        duration: 1.6,
-        delay: 0.4,
-        ease: 'power3.out',
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: 'top 75%',
-          once: true,
-        },
+        duration: 1.3,
+        delay: 0.25,
+        ease: 'expo.out',
         onUpdate: () => setSliderPos(proxy.val),
       });
+
+      return undefined;
     },
-    { scope: containerRef },
+    { scope: containerRef, dependencies: [beforeImage?.src] },
   );
 
   const handlePointerMove = useCallback((clientX) => {
     if (!containerRef.current) return;
     const rect = containerRef.current.getBoundingClientRect();
     const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
-    const percent = Math.max(5, Math.min(95, (x / rect.width) * 100));
+    const percent = Math.max(6, Math.min(94, (x / rect.width) * 100));
     setSliderPos(percent);
   }, []);
 
@@ -68,9 +78,9 @@ export default function BeforeAfter({
 
   const handleKeyDown = (e) => {
     if (e.key === 'ArrowLeft') {
-      setSliderPos((prev) => Math.max(5, prev - 5));
+      setSliderPos((prev) => Math.max(6, prev - 5));
     } else if (e.key === 'ArrowRight') {
-      setSliderPos((prev) => Math.min(95, prev + 5));
+      setSliderPos((prev) => Math.min(94, prev + 5));
     }
   };
 
@@ -78,23 +88,23 @@ export default function BeforeAfter({
     <div
       ref={containerRef}
       className={`before-after ${className}`}
+      data-cursor="drag"
       onPointerDown={onPointerDown}
       role="region"
       aria-label="Dual-perspective property comparison"
     >
-      {/* Primary view (full layer underneath) */}
       <div className="ba-layer ba-layer--after">
         <img
           src={afterImage.src}
           srcSet={afterImage.srcSet}
+          sizes="(max-width: 767px) 92vw, 55vw"
           alt={afterImage.alt}
           className="ba-img"
           loading="lazy"
         />
-        <span className="ba-badge ba-badge--right">{afterLabel}</span>
+        <span className="ba-badge ba-badge--right t-label">{afterLabel}</span>
       </div>
 
-      {/* Secondary view (clipped layer on top) */}
       <div
         className="ba-layer ba-layer--before"
         style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
@@ -102,14 +112,14 @@ export default function BeforeAfter({
         <img
           src={beforeImage.src}
           srcSet={beforeImage.srcSet}
+          sizes="(max-width: 767px) 92vw, 55vw"
           alt={beforeImage.alt}
           className="ba-img"
           loading="lazy"
         />
-        <span className="ba-badge ba-badge--left">{beforeLabel}</span>
+        <span className="ba-badge ba-badge--left t-label">{beforeLabel}</span>
       </div>
 
-      {/* Divider line and handle */}
       <div
         className="ba-divider"
         style={{ left: `${sliderPos}%` }}
@@ -122,9 +132,9 @@ export default function BeforeAfter({
         onKeyDown={handleKeyDown}
       >
         <div className="ba-line" />
-        <div className="ba-handle">
-          <Icon name="chevronLeft" size={14} />
-          <Icon name="chevronRight" size={14} />
+        <div className="ba-handle" aria-hidden="true">
+          <Icon name="chevronLeft" size={16} strokeWidth={1.5} />
+          <Icon name="chevronRight" size={16} strokeWidth={1.5} />
         </div>
       </div>
     </div>

@@ -1,8 +1,8 @@
-import { useState, useRef } from 'react';
+import { useRef, useState } from 'react';
 import { gsap, useGSAP } from '../lib/gsap';
-import { prefersReducedMotion } from '../lib/motion';
+import { EASE_EXPO, prefersReducedMotion } from '../lib/motion';
 import { PROJECTS } from '../data/projects';
-import SectionLabel from '../components/ui/SectionLabel';
+import SectionHeading from '../components/ui/SectionHeading';
 import BeforeAfter from '../components/ui/BeforeAfter';
 import Icon from '../components/ui/Icon';
 import './Showcase.css';
@@ -13,44 +13,41 @@ export default function Showcase() {
 
   const activeProject = PROJECTS.find((p) => p.id === selectedProjectId) || PROJECTS[0];
 
+  // Animate active project description height smoothly
   useGSAP(
     () => {
-      if (prefersReducedMotion()) return;
       const root = rootRef.current;
+      if (!root) return;
+      const desc = root.querySelector('.showcase__item.is-active .showcase__item-info');
+      if (!desc) return;
+
+      if (prefersReducedMotion()) {
+        gsap.set(desc, { height: 'auto', opacity: 1 });
+        return;
+      }
+
       gsap.fromTo(
-        root.querySelector('.showcase__slider-wrap'),
-        { opacity: 0, scale: 0.96 },
-        {
-          opacity: 1,
-          scale: 1,
-          duration: 1.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: root,
-            start: 'top 75%',
-            once: true,
-          },
-        }
+        desc,
+        { height: 0, opacity: 0 },
+        { height: 'auto', opacity: 1, duration: 0.55, ease: EASE_EXPO },
       );
     },
-    { scope: rootRef }
+    { scope: rootRef, dependencies: [selectedProjectId] },
   );
 
   return (
-    <section id="projects" ref={rootRef} className="showcase section theme-ivory" aria-labelledby="showcase-title">
+    <section id="projects" ref={rootRef} className="showcase section theme-ink" aria-labelledby="showcase-title">
       <div className="container">
-        <SectionLabel label="05 / SIGNATURE MANDATES" className="showcase__label" />
-
         <div className="showcase__layout">
-          {/* Left Column: Heading, description, clickable project rows */}
+          {/* Left Column: Heading & Project selector */}
           <div className="showcase__left">
-            <h2 id="showcase-title" className="showcase__title t-h2">
-              Curated acquisitions. <em className="t-accent text-gold">Landmark properties.</em>
-            </h2>
+            <SectionHeading index="05" label="Signature Mandates" titleId="showcase-title" className="showcase__heading">
+              Curated acquisitions. <em>Landmark properties</em>.
+            </SectionHeading>
 
-            <p className="showcase__desc t-body">
-              Explore how our rigorous due diligence and private advisory connect discerning families and investors
-              with Karachi’s most sought-after architectural addresses.
+            <p className="showcase__desc t-lead">
+              Explore how our rigorous due diligence and private advisory connect discerning families and investors with
+              Karachi’s finest addresses.
             </p>
 
             <div className="showcase__list" role="tablist" aria-label="Select signature property mandate">
@@ -65,12 +62,12 @@ export default function Showcase() {
                     className={`showcase__item ${isSelected ? 'is-active' : ''}`}
                     onClick={() => setSelectedProjectId(proj.id)}
                   >
-                    <div className="showcase__item-header">
-                      <span className="showcase__item-name t-h3">{proj.name}</span>
+                    <div className="showcase__item-head">
+                      <h3 className="showcase__item-name t-h3">{proj.name}</h3>
                       <span className="showcase__item-year t-label">{proj.year}</span>
                     </div>
 
-                    <div className="showcase__item-meta">
+                    <div className="showcase__item-meta t-caption">
                       <span>{proj.location}</span>
                       <span>·</span>
                       <span>{proj.area}</span>
@@ -78,29 +75,25 @@ export default function Showcase() {
                       <span>{proj.category}</span>
                     </div>
 
-                    {isSelected && <p className="showcase__item-info">{proj.description}</p>}
+                    {isSelected && <p className="showcase__item-info t-body">{proj.description}</p>}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Right Column: Dual-Perspective comparison slider (Exterior vs Interior) */}
+          {/* Right Column: Large 4:3 interactive slider */}
           <div className="showcase__right">
-            <div className="showcase__slider-wrap">
-              <BeforeAfter
-                key={activeProject.id}
-                beforeImage={activeProject.beforeImage}
-                afterImage={activeProject.afterImage}
-                beforeLabel={activeProject.beforeLabel}
-                afterLabel={activeProject.afterLabel}
-              />
-
-              <div className="showcase__caption">
-                <span className="t-label">
-                  <Icon name="compass" size={14} /> Drag slider horizontally to explore exterior and interior perspectives
-                </span>
-              </div>
+            <BeforeAfter
+              key={activeProject.id}
+              beforeImage={activeProject.beforeImage}
+              afterImage={activeProject.afterImage}
+              beforeLabel={activeProject.beforeLabel}
+              afterLabel={activeProject.afterLabel}
+            />
+            <div className="showcase__caption">
+              <Icon name="drag" size={16} strokeWidth={1.25} className="showcase__caption-icon" />
+              <span className="t-label">Drag slider to compare exterior and interior</span>
             </div>
           </div>
         </div>

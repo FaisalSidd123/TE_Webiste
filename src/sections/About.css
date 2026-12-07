@@ -1,10 +1,6 @@
 .about {
   position: relative;
   background: var(--ivory);
-  border-radius: clamp(24px, 3.5vw, 44px) clamp(24px, 3.5vw, 44px) 0 0;
-  margin-top: 0;
-  border-top: 1px solid var(--line-light);
-  overflow: hidden;
 }
 
 .about__container {
@@ -14,205 +10,196 @@
 
 .about__layout {
   display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: clamp(2rem, 5vw, 5.5rem);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(32px, 5vw, 80px);
   align-items: start;
-  margin-bottom: clamp(44px, 6vh, 68px);
 }
 
 .about__left {
-  position: relative;
+  grid-column: 1 / span 5;
 }
 
-.about__sticky {
+.about__right {
+  grid-column: 6 / span 7;
+}
+
+.about__urdu-wrap {
   position: sticky;
-  top: 120px;
+  top: 128px;
   display: flex;
   flex-direction: column;
-}
-
-.about__label {
-  margin-bottom: 2rem;
-}
-
-.about__urdu-box {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  align-items: flex-start;
+  gap: 16px;
 }
 
 .about__urdu {
-  font-family: var(--font-urdu);
-  font-size: clamp(3.2rem, 5.5vw, 5.2rem);
-  line-height: 1.1;
-  color: var(--gold-700);
   display: block;
+  font-size: clamp(6.5rem, 13vw, 13.75rem);
+  line-height: 1.15;
+  color: var(--gold);
+  will-change: clip-path, opacity;
 }
 
 .about__translit {
-  font-family: var(--font-label);
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  color: var(--text-dark);
+  color: var(--ink);
+  margin-top: 8px;
 }
 
 .about__definition {
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 1.8vw, 1.5rem);
+  font-family: var(--font-body);
+  font-size: var(--fs-lead);
+  font-weight: 500;
   font-style: italic;
-  color: var(--muted);
-  line-height: 1.4;
-  margin-top: 0.5rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
   max-width: 28ch;
 }
 
-/* Fiduciary Commitment card balancing the left column */
-.about__credo {
-  margin-top: clamp(24px, 3.5vh, 36px);
-  padding: 24px;
-  background: var(--white);
-  border: 1px solid var(--line-light);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
-}
-
-.about__credo-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.about__credo-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: rgba(195, 151, 56, 0.12);
-  color: var(--gold-700);
-}
-
-.about__credo-tag {
-  font-family: var(--font-label);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  color: var(--gold-900);
-}
-
-.about__credo-title {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--text-dark);
-  line-height: 1.25;
-  margin-bottom: 8px;
-}
-
-.about__credo-text {
-  font-size: 0.88rem;
-  line-height: 1.6;
-  color: var(--text-muted);
-  margin-bottom: 14px;
-}
-
-.about__credo-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-light);
-}
-
-.about__credo-badge {
-  font-family: var(--font-label);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--gold-900);
-}
-
-.about__headline {
-  margin-bottom: 2.5rem;
+.about__heading {
+  margin-bottom: 48px;
 }
 
 .about__paragraphs {
   display: flex;
   flex-direction: column;
-  gap: 1.8rem;
+  gap: 32px;
 }
 
 .about__scrub-text {
-  font-size: clamp(1.05rem, 1.25vw, 1.25rem);
-  line-height: 1.85;
-  color: var(--text-dark);
-  max-width: 58ch;
+  color: var(--ink-soft);
 }
 
+/* Borderless 3-Column Pillars with Thin Vertical Gold Dividers */
 .about__pillars {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: clamp(16px, 2.5vw, 28px);
-  width: 100%;
+  margin-top: clamp(64px, 9vh, 96px);
+  border-top: 1px solid var(--stone);
+  border-bottom: 1px solid var(--stone);
 }
 
 .about__pillar {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 28px 24px;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-  transition: transform 0.4s var(--ease-out), border-color 0.4s, box-shadow 0.4s;
+  gap: 16px;
+  padding: clamp(32px, 4vw, 48px) clamp(20px, 3vw, 40px);
 }
 
-.about__pillar:hover {
-  transform: translateY(-4px);
-  border-color: var(--line-gold);
-  box-shadow: 0 12px 30px rgba(195, 151, 56, 0.12);
+.about__pillar:first-child {
+  padding-left: 0;
+}
+
+.about__pillar:last-child {
+  padding-right: 0;
+}
+
+.about__pillar + .about__pillar {
+  border-left: 1px solid rgba(168, 130, 47, 0.35);
+}
+
+.about__pillar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.about__pillar-num {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 3.2vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--gold);
 }
 
 .about__pillar-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-sm);
-  background: rgba(195, 151, 56, 0.1);
-  color: var(--gold-700);
+  color: var(--gold);
 }
 
 .about__pillar-title {
-  color: var(--gold-900);
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  color: var(--ink);
 }
 
 .about__pillar-desc {
-  font-size: 0.92rem;
-  line-height: 1.6;
-  color: var(--muted);
+  color: var(--ink-soft);
+}
+
+/* Slim Full-Width Fiduciary Ribbon */
+.about__ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 32px;
+  margin-top: 40px;
+  padding: 20px 28px;
+  background: var(--sand);
+  border: 1px solid var(--stone);
+  border-radius: var(--radius-card);
+}
+
+.about__ribbon-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.about__ribbon-icon {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.about__ribbon-title {
+  color: var(--ink);
+}
+
+.about__ribbon-copy {
+  color: var(--ink-soft);
+}
+
+.about__ribbon-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.about__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(168, 130, 47, 0.45);
+  color: var(--gold);
+  background: var(--ivory);
 }
 
 @media (max-width: 1024px) {
   .about__layout {
     grid-template-columns: 1fr;
-    gap: 3.5rem;
+    gap: 48px;
   }
 
-  .about__sticky {
+  .about__left,
+  .about__right {
+    grid-column: 1 / -1;
+  }
+
+  .about__urdu-wrap {
     position: static;
   }
 
   .about__pillars {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+  }
+
+  .about__pillar {
+    padding: 32px 0;
+  }
+
+  .about__pillar + .about__pillar {
+    border-left: 0;
+    border-top: 1px solid rgba(168, 130, 47, 0.35);
   }
 }
