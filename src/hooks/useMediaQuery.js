@@ -13,5 +13,5 @@ export function useMediaQuery(query) {
   return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false);
 }
 
-export const DESKTOP_NAV_QUERY = '(min-width: 1200px)';
+export const DESKTOP_NAV_QUERY = '(min-width: 900px)';
 export const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';

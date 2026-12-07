@@ -113,13 +113,19 @@ html.is-scroll-locked body {
 }
 
 /* ==========================================================================
-   Layout & Section Themes
+   Layout & Section Themes (Single unified container for Nav, Hero & Sections)
    ========================================================================== */
 .container {
   width: 100%;
-  max-width: calc(var(--max-w) + var(--gutter) * 2);
+  max-width: 1440px;
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: clamp(24px, 5.5vw, 80px);
+}
+
+@media (max-width: 899px) {
+  .container {
+    padding-inline: 24px;
+  }
 }
 
 .section {
@@ -175,7 +181,7 @@ html.is-scroll-locked body {
   border-radius: 24px 24px 0 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .sheet--after-hero {
     margin-top: -24px;
   }

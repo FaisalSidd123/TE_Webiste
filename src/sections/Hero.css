@@ -1,144 +1,188 @@
-/* Outer section matches ivory canvas so the 16px margin around hero__shell is uniform on all 4 sides */
 .hero {
   position: relative;
   width: 100%;
-  background: var(--ivory);
-  overflow: hidden;
-  z-index: 1;
-}
-
-/* Dark hero container (#14100c) — uniform 16px inset & 24px corners clipped cleanly via GPU clip-path */
-.hero__shell {
-  position: relative;
-  width: 100%;
-  height: 100svh;
-  min-height: 640px;
+  min-height: 100svh;
   background: #14100c;
   color: var(--ivory);
   overflow: hidden;
-  clip-path: inset(16px 16px 16px 16px round 24px);
-  will-change: clip-path;
-}
-
-/* Expanding right-half image card via GPU clip-path */
-.hero__media {
-  position: absolute;
-  inset: 0;
   z-index: 1;
-  overflow: hidden;
-  clip-path: inset(14% 4% 12% 52% round 20px);
-  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.45));
-  will-change: clip-path;
 }
 
-.hero__photo-wrap {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-/* Slightly taller than viewport so -8% to +8% yPercent parallax never reveals top/bottom gaps */
-.hero__photo {
-  width: 100%;
-  height: 120%;
-  flex: none;
-  object-fit: cover;
-  will-change: transform;
-}
-
-/* Bottom-left dark gradient overlay fading in during expansion for heading readability */
-.hero__gradient {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    25deg,
-    rgba(0, 0, 0, 0.55) 0%,
-    rgba(0, 0, 0, 0.28) 44%,
-    rgba(0, 0, 0, 0) 76%
-  );
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Foreground content layout inside dark shell */
-.hero__inner {
-  position: relative;
-  z-index: 3;
-  width: 100%;
-  height: 100%;
+.hero__container {
+  position: static;
+  min-height: 100svh;
+  padding-top: var(--nav-h);
+  padding-bottom: clamp(24px, 3.5vh, 40px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-top: calc(var(--nav-h) + 24px);
-  padding-bottom: clamp(40px, 6vh, 72px);
-  padding-inline: 4%;
 }
 
-.hero__top {
-  display: flex;
+/* Main 2-column grid matching Nav + Container edges */
+.hero__grid {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  column-gap: clamp(40px, 6vw, 96px);
   align-items: center;
+  padding-block: clamp(24px, 3vh, 40px);
+}
+
+/* Left Column */
+.hero__left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: text-shadow 0.4s ease;
+}
+
+.hero__left.is-over-photo .hero__title,
+.hero__left.is-over-photo .hero__subtitle {
+  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.6);
 }
 
 .hero__eyebrow {
   color: var(--gold-light);
-}
-
-.hero__bottom {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 32px;
-}
-
-/* Lower-left block strictly stays on the left half at initial state, clear of the right-half card */
-.hero__lower-left {
-  width: 100%;
-  max-width: 44%;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  will-change: transform, opacity;
+  margin-bottom: 24px;
 }
 
 .hero__title {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(2.85rem, 5.2vw, 5.75rem);
-  line-height: 0.96;
+  font-size: clamp(48px, 5.6vw, 88px);
+  line-height: 1.05;
   letter-spacing: -0.02em;
   color: var(--ivory);
-  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
+  max-width: 12ch;
+  text-wrap: balance;
 }
 
-.hero__title em {
-  color: var(--gold-light);
+.hero__line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.hero__line {
+  display: inline-block;
+  will-change: transform;
+}
+
+.hero__line--nowrap {
+  white-space: nowrap;
+}
+
+.hero__trust {
+  font-family: var(--font-display);
   font-style: italic;
+  font-weight: 500;
+  color: var(--gold-light);
 }
 
-.hero__lead {
-  color: rgba(247, 243, 236, 0.88);
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
-  max-width: 44ch;
+.hero__subtitle {
+  margin-top: 28px;
+  max-width: 46ch;
+  font-size: var(--fs-lead);
+  line-height: 1.65;
+  color: rgba(247, 243, 236, 0.8);
 }
 
-.hero__actions {
+.hero__cta-wrap {
+  margin-top: 40px;
+}
+
+/* Right Column: Portrait 4:5 Card Reference + Subtle Corner Ring */
+.hero__slot {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 50vh);
+  max-width: 480px;
+  aspect-ratio: 4 / 5;
+  border-radius: 24px;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Subtle gold ring tucked behind the image's top-left corner */
+.hero__ring {
+  position: absolute;
+  top: -28px;
+  left: -28px;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 178, 106, 0.25);
+  pointer-events: none;
+}
+
+/* Full-size Expanding Photo Backdrop (clipped to .hero__slot on desktop rest) */
+.hero__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+.hero__intro-clip,
+.hero__photo-intro {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  will-change: clip-path, transform;
+}
+
+.hero__photo-intro {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 16px 28px;
+  justify-content: center;
 }
 
-/* Animated Scroll Indicator bottom-right */
+/* Oversized height so -6% to +6% parallax never shows empty top/bottom edge */
+.hero__photo {
+  width: 100%;
+  height: 116%;
+  flex: none;
+  object-fit: cover;
+  will-change: transform;
+}
+
+/* Dark gradient overlay fading in as photo expands under left text */
+.hero__gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 8, 6, 0.75) 0%,
+    rgba(10, 8, 6, 0.45) 52%,
+    rgba(10, 8, 6, 0.12) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Bottom Row: Scroll Cue (left) + Subtle Trust Figures (right) */
+.hero__bottom {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 12px;
+}
+
 .hero__scroll {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   min-height: 44px;
-  color: var(--ivory);
-  flex-shrink: 0;
+  color: rgba(247, 243, 236, 0.78);
   transition: color 0.3s ease;
 }
 
@@ -146,103 +190,125 @@
   color: var(--gold-light);
 }
 
-.hero__scroll-text {
-  color: inherit;
-}
-
-.hero__scroll-track {
+.hero__scroll-line {
   position: relative;
   width: 1px;
-  height: 42px;
-  background: rgba(247, 243, 236, 0.3);
+  height: 32px;
+  background: rgba(212, 178, 106, 0.3);
   overflow: hidden;
 }
 
-.hero__scroll-dot {
+.hero__scroll-pulse {
   position: absolute;
   top: 0;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
+  left: 0;
+  width: 100%;
+  height: 12px;
   background: var(--gold-light);
-  transform: translateX(-50%);
-  animation: heroScrollDot 2.2s var(--ease-inout) infinite;
+  animation: scrollLineDown 2.1s var(--ease-inout) infinite;
 }
 
-@keyframes heroScrollDot {
+@keyframes scrollLineDown {
   0% {
-    transform: translate(-50%, -6px);
+    transform: translateY(-12px);
     opacity: 0;
   }
-  20% {
+  25% {
     opacity: 1;
   }
-  80% {
+  75% {
     opacity: 1;
   }
   100% {
-    transform: translate(-50%, 42px);
+    transform: translateY(32px);
     opacity: 0;
   }
 }
 
-/* Responsive tablet adjustments (1024px) */
-@media (max-width: 1180px) {
-  .hero__lower-left {
-    max-width: 46%;
-  }
+.hero__scroll-label {
+  color: inherit;
+}
 
-  .hero__title {
-    font-size: clamp(2.5rem, 4.8vw, 4.25rem);
+.hero__trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 24px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgba(247, 243, 236, 0.65);
+}
+
+.hero__trust-val {
+  color: var(--gold-light);
+  font-weight: 600;
+  margin-right: 4px;
+}
+
+/* Laptop / Narrow Desktop adjustments (1024px) */
+@media (max-width: 1180px) and (min-width: 900px) {
+  .hero__slot {
+    width: min(100%, 44vh);
   }
 }
 
-/* Mobile (< 768px): No pinning; heading cleanly above a full-width 20px-rounded image */
-@media (max-width: 767px) {
+/* Mobile (< 900px): Clean Single Column Stack, 24px side padding, 4:3 rounded image, no pin */
+@media (max-width: 899px) {
   .hero {
-    padding: 12px;
+    min-height: auto;
   }
 
-  .hero__shell {
-    height: auto;
-    min-height: calc(100svh - 24px);
-    clip-path: none;
-    border-radius: 20px;
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    padding: calc(var(--nav-h) + 8px) 20px 24px;
-    gap: 28px;
-  }
-
-  .hero__media {
+  .hero__container {
     position: relative;
-    inset: auto;
-    clip-path: none;
-    border-radius: 20px;
-    aspect-ratio: 4 / 3.4;
-    width: 100%;
-    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+    min-height: auto;
+    padding-top: calc(var(--nav-h) + 20px);
+    padding-bottom: 48px;
+    gap: 32px;
   }
 
-  .hero__inner {
-    height: auto;
-    padding: 0;
-    gap: 20px;
+  .hero__grid {
+    display: block;
+    padding-block: 0;
   }
 
-  .hero__lower-left {
-    max-width: 100%;
-    gap: 16px;
+  .hero__slot {
+    display: none;
   }
 
   .hero__title {
-    font-size: clamp(2.5rem, 11vw, 3.25rem);
-    text-shadow: none;
+    font-size: clamp(40px, 10vw, 56px);
+    max-width: 100%;
   }
 
-  .hero__scroll {
+  .hero__line--nowrap {
+    white-space: normal;
+  }
+
+  .hero__subtitle {
+    margin-top: 20px;
+  }
+
+  .hero__cta-wrap {
+    margin-top: 28px;
+  }
+
+  .hero__backdrop {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 24px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+  }
+
+  .hero__bottom {
+    padding-top: 0;
+  }
+
+  .hero__scroll,
+  .hero__trust-row {
     display: none;
   }
 }

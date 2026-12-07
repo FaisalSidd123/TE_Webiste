@@ -54,7 +54,7 @@
 .nav__links ul {
   display: flex;
   align-items: center;
-  gap: clamp(20px, 2.2vw, 36px);
+  gap: clamp(16px, 2vw, 34px);
 }
 
 .nav__link {
@@ -151,7 +151,19 @@
   transform: rotate(-45deg);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
+  .nav__cta.mbtn {
+    height: 42px;
+    padding: 0 18px;
+    letter-spacing: 0.14em;
+  }
+
+  .nav__link {
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (max-width: 899px) {
   .nav__inner {
     display: flex;
     justify-content: space-between;
