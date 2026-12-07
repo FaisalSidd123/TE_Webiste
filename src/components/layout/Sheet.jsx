@@ -4,16 +4,14 @@ import { prefersReducedMotion } from '../../lib/motion';
 
 /**
  * Stacking section wrapper (.sheet).
- * When `stack` is true (on desktop >= 768px and reduced motion off):
- *  - Pins the sheet when its bottom reaches the viewport bottom (`start: 'bottom bottom'`)
- *  - Scales down from 1 -> 0.92 with `transform-origin: center top`
- *  - Keeps border-radius 32px and fades a dark scrim 0 -> 0.5
- *  - `pinSpacing: false` lets the next sheet slide smoothly up OVER it.
+ * NOTE: No static CSS `will-change: transform` so child `position: fixed` pins
+ * (Hero, Services, Process) always pin cleanly to the real browser viewport.
  */
 export default function Sheet({
   children,
   stack = false,
   flatTop = false,
+  bg,
   zIndex = 1,
   className = '',
 }) {
@@ -37,24 +35,23 @@ export default function Sheet({
             pin: true,
             pinSpacing: false,
             scrub: true,
+            refreshPriority: -1,
             invalidateOnRefresh: true,
+            onLeaveBack: () => {
+              gsap.set(el, { clearProps: 'transform' });
+            },
           },
         });
 
-        tl.to(
+        tl.fromTo(
           el,
-          {
-            scale: 0.92,
-            borderRadius: '32px',
-            ease: 'none',
-          },
+          { scale: 1 },
+          { scale: 0.92, borderRadius: '32px', ease: 'none', immediateRender: false },
           0,
-        ).to(
+        ).fromTo(
           scrim,
-          {
-            opacity: 0.5,
-            ease: 'none',
-          },
+          { opacity: 0 },
+          { opacity: 0.5, ease: 'none', immediateRender: false },
           0,
         );
       });
@@ -68,7 +65,7 @@ export default function Sheet({
     <div
       ref={sheetRef}
       className={`sheet ${flatTop ? 'sheet--flat-top' : ''} ${className}`}
-      style={{ zIndex }}
+      style={{ zIndex, background: bg }}
     >
       {children}
       {stack && <div ref={scrimRef} className="sheet__scrim" aria-hidden="true" />}

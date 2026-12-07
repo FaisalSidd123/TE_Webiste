@@ -35,72 +35,72 @@ export default function Home() {
   return (
     <main id="main">
       {/* 1. Hero -> stacks into About */}
-      <Sheet stack flatTop zIndex={1}>
+      <Sheet stack flatTop zIndex={1} bg="var(--ink)">
         <Hero />
       </Sheet>
 
       {/* 2. About (--ivory) -> stacks into Services */}
-      <Sheet stack zIndex={2}>
+      <Sheet stack zIndex={2} bg="var(--ivory)">
         <About />
       </Sheet>
 
       {/* 3. Services (--ink) */}
-      <Sheet zIndex={3}>
+      <Sheet zIndex={3} bg="var(--ink)">
         <Services />
       </Sheet>
 
       {/* 4. Residential / Commercial Split */}
-      <Sheet zIndex={4}>
+      <Sheet zIndex={4} bg="var(--ink)">
         <Divisions />
       </Sheet>
 
       {/* 5. Process (--sand) -> stacks into Properties */}
-      <Sheet stack zIndex={5}>
+      <Sheet stack zIndex={5} bg="var(--sand)">
         <Process />
       </Sheet>
 
       {/* 6. Properties (--ivory) */}
-      <Sheet zIndex={6}>
+      <Sheet zIndex={6} bg="var(--ivory)">
         <Properties />
       </Sheet>
 
       {/* 7. Showcase (--ink) -> stacks into Stats */}
-      <Sheet stack zIndex={7}>
+      <Sheet stack zIndex={7} bg="var(--ink)">
         <Showcase />
       </Sheet>
 
       {/* 8. Stats (--ivory, single band) */}
-      <Sheet zIndex={8}>
+      <Sheet zIndex={8} bg="var(--ivory)">
         <Numbers />
       </Sheet>
 
       {/* 9. Comparison (--sand) */}
-      <Sheet zIndex={9}>
+      <Sheet zIndex={9} bg="var(--sand)">
         <Difference />
       </Sheet>
 
       {/* 10. Testimonials (dark photo) -> stacks into Locations */}
-      <Sheet stack zIndex={10}>
+      <Sheet stack zIndex={10} bg="var(--ink)">
         <Testimonials />
       </Sheet>
 
       {/* 11. Locations (--ivory) */}
-      <Sheet zIndex={11}>
+      <Sheet zIndex={11} bg="var(--ivory)">
         <Areas />
       </Sheet>
 
       {/* 12. FAQ (--sand) -> stacks into Final CTA */}
-      <Sheet stack zIndex={12}>
+      <Sheet stack zIndex={12} bg="var(--sand)">
         <FAQ />
       </Sheet>
 
       {/* 13. Final CTA (--ink) */}
-      <Sheet zIndex={13}>
+      <Sheet zIndex={13} bg="var(--ink)">
         <FinalCTA />
       </Sheet>
 
       {/* 14. Contact (--ivory) */}
-      <Sheet zIndex={14}>
+      <Sheet zIndex={14} bg="var(--ivory)">
         <Contact />
       </Sheet>
     </main>

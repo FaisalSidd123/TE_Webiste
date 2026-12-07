@@ -165,7 +165,6 @@ html.is-scroll-locked body {
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   overflow: clip;
   transform-origin: center top;
-  will-change: transform, border-radius;
 }
 
 .sheet--flat-top {

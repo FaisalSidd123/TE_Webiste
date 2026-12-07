@@ -66,7 +66,7 @@ export default function Hero() {
     { scope: rootRef, dependencies: [revealed] },
   );
 
-  // Scroll-driven pin + zoom expansion + headline split
+  // Scroll-driven pin + zoom expansion + headline split (created synchronously so downstream ScrollTriggers know exact pin height)
   useGSAP(
     (_ctx, contextSafe) => {
       const root = rootRef.current;
@@ -75,100 +75,84 @@ export default function Hero() {
 
       let splitStatement = null;
       let cancelled = false;
+      const statementEl = q('.hero__statement')[0];
       const mm = gsap.matchMedia();
+      let masterTl = null;
+
+      // Desktop (>= 768px): 150% scroll pin, card 42vw x 60vh -> 100vw x 100vh
+      mm.add('(min-width: 768px)', () => {
+        gsap.set(q('.hero__card'), { clipPath: 'inset(20% 29% 20% 29% round 28px)' });
+        gsap.set(q('.hero__scrim'), { opacity: 0.25 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: 'top top',
+            end: () => `+=${window.innerHeight * 1.5}`,
+            pin: true,
+            scrub: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+        masterTl = tl;
+
+        tl.to(
+          q('.hero__card'),
+          { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.7, ease: 'none' },
+          0,
+        )
+          .to(q('.hero__photo-scale'), { scale: 1.15, duration: 0.9, ease: 'none' }, 0)
+          .to(q('.hero__scrim'), { opacity: 0.65, duration: 0.7, ease: 'none' }, 0)
+          .to(q('.hero__row--left'), { x: '-30vw', opacity: 0, duration: 0.55, ease: 'none' }, 0)
+          .to(q('.hero__row--right'), { x: '30vw', opacity: 0, duration: 0.55, ease: 'none' }, 0)
+          .to(q('.hero__top, .hero__bottom'), { autoAlpha: 0, y: 16, duration: 0.35, ease: 'none' }, 0);
+      });
+
+      // Mobile (< 768px): shorter 80% pin, 85vw card -> full
+      mm.add('(max-width: 767px)', () => {
+        gsap.set(q('.hero__card'), { clipPath: 'inset(24% 7.5% 24% 7.5% round 24px)' });
+        gsap.set(q('.hero__scrim'), { opacity: 0.3 });
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: root,
+            start: 'top top',
+            end: () => `+=${window.innerHeight * 0.8}`,
+            pin: true,
+            scrub: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+        masterTl = tl;
+
+        tl.to(
+          q('.hero__card'),
+          { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.7, ease: 'none' },
+          0,
+        )
+          .to(q('.hero__photo-scale'), { scale: 1.12, duration: 0.9, ease: 'none' }, 0)
+          .to(q('.hero__scrim'), { opacity: 0.65, duration: 0.7, ease: 'none' }, 0)
+          .to(q('.hero__row--left'), { x: '-20vw', opacity: 0, duration: 0.5, ease: 'none' }, 0)
+          .to(q('.hero__row--right'), { x: '20vw', opacity: 0, duration: 0.5, ease: 'none' }, 0)
+          .to(q('.hero__top, .hero__bottom'), { autoAlpha: 0, y: 12, duration: 0.35, ease: 'none' }, 0);
+      });
 
       fontsReady().then(
         contextSafe(() => {
-          if (cancelled) return;
-          const statementEl = q('.hero__statement')[0];
-          if (statementEl) {
-            splitStatement = SplitText.create(statementEl, { type: 'words' });
-            gsap.set(splitStatement.words, { autoAlpha: 0, yPercent: 35 });
-          }
-
-          // Desktop (>= 768px): 150% scroll pin, card 42vw x 60vh -> 100vw x 100vh
-          mm.add('(min-width: 768px)', () => {
-            gsap.set(q('.hero__card'), { clipPath: 'inset(20% 29% 20% 29% round 28px)' });
-            gsap.set(q('.hero__scrim'), { opacity: 0.25 });
-
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: root,
-                start: 'top top',
-                end: () => `+=${window.innerHeight * 1.5}`,
-                pin: true,
-                scrub: 1,
-                invalidateOnRefresh: true,
-              },
-            });
-
-            tl.to(
-              q('.hero__card'),
-              { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.7, ease: 'none' },
-              0,
-            )
-              .to(q('.hero__photo-scale'), { scale: 1.15, duration: 0.9, ease: 'none' }, 0)
-              .to(q('.hero__scrim'), { opacity: 0.65, duration: 0.7, ease: 'none' }, 0)
-              .to(q('.hero__row--left'), { x: '-30vw', opacity: 0, duration: 0.55, ease: 'none' }, 0)
-              .to(q('.hero__row--right'), { x: '30vw', opacity: 0, duration: 0.55, ease: 'none' }, 0)
-              .to(q('.hero__top, .hero__bottom'), { autoAlpha: 0, y: 16, duration: 0.35, ease: 'none' }, 0);
-
-            if (splitStatement?.words?.length) {
-              tl.to(
-                splitStatement.words,
-                {
-                  autoAlpha: 1,
-                  yPercent: 0,
-                  stagger: 0.08,
-                  duration: 0.35,
-                  ease: EASE_EXPO,
-                },
-                0.62,
-              );
-            }
-          });
-
-          // Mobile (< 768px): shorter 80% pin, 85vw card -> full
-          mm.add('(max-width: 767px)', () => {
-            gsap.set(q('.hero__card'), { clipPath: 'inset(24% 7.5% 24% 7.5% round 24px)' });
-            gsap.set(q('.hero__scrim'), { opacity: 0.3 });
-
-            const tl = gsap.timeline({
-              scrollTrigger: {
-                trigger: root,
-                start: 'top top',
-                end: () => `+=${window.innerHeight * 0.8}`,
-                pin: true,
-                scrub: 1,
-                invalidateOnRefresh: true,
-              },
-            });
-
-            tl.to(
-              q('.hero__card'),
-              { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.7, ease: 'none' },
-              0,
-            )
-              .to(q('.hero__photo-scale'), { scale: 1.12, duration: 0.9, ease: 'none' }, 0)
-              .to(q('.hero__scrim'), { opacity: 0.65, duration: 0.7, ease: 'none' }, 0)
-              .to(q('.hero__row--left'), { x: '-20vw', opacity: 0, duration: 0.5, ease: 'none' }, 0)
-              .to(q('.hero__row--right'), { x: '20vw', opacity: 0, duration: 0.5, ease: 'none' }, 0)
-              .to(q('.hero__top, .hero__bottom'), { autoAlpha: 0, y: 12, duration: 0.35, ease: 'none' }, 0);
-
-            if (splitStatement?.words?.length) {
-              tl.to(
-                splitStatement.words,
-                {
-                  autoAlpha: 1,
-                  yPercent: 0,
-                  stagger: 0.08,
-                  duration: 0.35,
-                  ease: EASE_EXPO,
-                },
-                0.6,
-              );
-            }
-          });
+          if (cancelled || !statementEl || !masterTl) return;
+          splitStatement = SplitText.create(statementEl, { type: 'words' });
+          gsap.set(splitStatement.words, { autoAlpha: 0, yPercent: 35 });
+          masterTl.to(
+            splitStatement.words,
+            {
+              autoAlpha: 1,
+              yPercent: 0,
+              stagger: 0.08,
+              duration: 0.35,
+              ease: EASE_EXPO,
+            },
+            0.62,
+          );
         }),
       );
 
@@ -183,7 +167,6 @@ export default function Hero() {
 
   return (
     <section id="top" ref={rootRef} className="hero theme-ink" aria-labelledby="hero-title">
-      {/* Centered card that expands via GPU clip-path from 42vw x 60vh to 100vw x 100vh */}
       <div className="hero__card" aria-hidden="true">
         <div className="hero__card-mask">
           <div className="hero__photo-scale">
@@ -201,7 +184,6 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Foreground HUD inside 100svh */}
       <div className="hero__stage container">
         <div className="hero__top">
           <p className="hero__label t-label">{SITE_CONFIG.brand.descriptor}</p>
@@ -252,7 +234,6 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* End-of-pin statement centered over the full-screen house */}
       <div className="hero__statement-wrap container" aria-hidden="true">
         <p className="hero__statement t-hero">
           Investments made to <em className="t-accent text-gold">grow</em>.
