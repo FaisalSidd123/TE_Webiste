@@ -34,13 +34,11 @@ export default function Home() {
 
   return (
     <main id="main">
-      {/* 1. Hero -> stacks into About */}
-      <Sheet stack flatTop zIndex={1} bg="var(--ink)">
-        <Hero />
-      </Sheet>
+      {/* 1. Hero (pins natively for ~120vh, full-bleed on release) */}
+      <Hero />
 
-      {/* 2. About (--ivory) -> stacks into Services */}
-      <Sheet stack zIndex={2} bg="var(--ivory)">
+      {/* 2. About (--ivory, 24px top radius sliding cleanly over full-bleed Hero) -> stacks into Services */}
+      <Sheet stack zIndex={2} bg="var(--ivory)" className="sheet--after-hero">
         <About />
       </Sheet>
 

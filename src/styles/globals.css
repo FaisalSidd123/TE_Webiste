@@ -24,7 +24,7 @@ body {
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1,
@@ -169,6 +169,16 @@ html.is-scroll-locked body {
 
 .sheet--flat-top {
   border-radius: 0;
+}
+
+.sheet--after-hero {
+  border-radius: 24px 24px 0 0;
+}
+
+@media (min-width: 768px) {
+  .sheet--after-hero {
+    margin-top: -24px;
+  }
 }
 
 .sheet__scrim {

@@ -1,9 +1,8 @@
-import { useRef } from 'react';
-import { gsap, SplitText, useGSAP } from '../lib/gsap';
-import { EASE_EXPO, EASE_INOUT, fontsReady, prefersReducedMotion } from '../lib/motion';
-import { useIntro } from '../hooks/useIntro';
+import { useLayoutEffect, useRef } from 'react';
+import { gsap, ScrollTrigger } from '../lib/gsap';
 import { SITE_CONFIG } from '../config/site';
 import { IMAGES } from '../data/images';
+import { useIntro } from '../hooks/useIntro';
 import MagneticButton from '../components/motion/MagneticButton';
 import TextLink from '../components/ui/TextLink';
 import './Hero.css';
@@ -11,233 +10,232 @@ import './Hero.css';
 export default function Hero() {
   const { revealed } = useIntro();
   const rootRef = useRef(null);
+  const shellRef = useRef(null);
+  const mediaRef = useRef(null);
+  const photoRef = useRef(null);
+  const gradientRef = useRef(null);
+  const copyRef = useRef(null);
+  const scrollHintRef = useRef(null);
 
-  // Load entrance animation (runs once Preloader wipe starts)
-  useGSAP(
-    () => {
-      const root = rootRef.current;
-      if (!root) return undefined;
-      const q = gsap.utils.selector(root);
+  // Subtle initial reveal after Preloader completes
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
 
-      if (prefersReducedMotion()) {
-        gsap.set(q('.hero__card-mask, .hero__photo, .hero__line-inner, .hero__top, .hero__bottom'), {
-          clearProps: 'all',
-          autoAlpha: 1,
-        });
-        if (!revealed) {
-          gsap.set(root, { autoAlpha: 0 });
-        } else {
-          gsap.fromTo(root, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
-        }
-        return undefined;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ctx = gsap.context(() => {
+      if (reduce) {
+        gsap.set(root, { autoAlpha: revealed ? 1 : 0 });
+        return;
       }
 
       if (!revealed) {
-        gsap.set(q('.hero__card-mask'), { clipPath: 'inset(50% 50% 50% 50% round 28px)' });
-        gsap.set(q('.hero__photo'), { scale: 1.3 });
-        gsap.set(q('.hero__line-inner'), { yPercent: 115 });
-        gsap.set(q('.hero__top, .hero__lead, .hero__actions, .hero__scroll'), { autoAlpha: 0, y: 24 });
-        return undefined;
+        gsap.set([copyRef.current, scrollHintRef.current], { autoAlpha: 0, y: 20 });
+        return;
       }
 
-      const tl = gsap.timeline({ delay: 0.1 });
-      tl.fromTo(
-        q('.hero__card-mask'),
-        { clipPath: 'inset(50% 50% 50% 50% round 28px)' },
-        { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.2, ease: EASE_INOUT },
-        0,
-      )
-        .fromTo(q('.hero__photo'), { scale: 1.3 }, { scale: 1, duration: 1.4, ease: EASE_EXPO }, 0)
-        .fromTo(
-          q('.hero__line-inner'),
-          { yPercent: 115 },
-          { yPercent: 0, duration: 1.15, stagger: 0.1, ease: EASE_EXPO },
-          0.25,
-        )
-        .fromTo(
-          q('.hero__top, .hero__lead, .hero__actions, .hero__scroll'),
-          { autoAlpha: 0, y: 24 },
-          { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, ease: EASE_EXPO },
-          0.45,
-        );
+      gsap.to([copyRef.current, scrollHintRef.current], {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.9,
+        stagger: 0.1,
+        ease: 'expo.out',
+        clearProps: 'y',
+      });
+    }, rootRef);
 
-      return undefined;
-    },
-    { scope: rootRef, dependencies: [revealed] },
-  );
+    return () => ctx.revert();
+  }, [revealed]);
 
-  // Scroll-driven pin + zoom expansion + headline split (created synchronously so downstream ScrollTriggers know exact pin height)
-  useGSAP(
-    (_ctx, contextSafe) => {
-      const root = rootRef.current;
-      if (!root || prefersReducedMotion()) return undefined;
-      const q = gsap.utils.selector(root);
+  // Core pinned Hero scroll choreography inside useLayoutEffect + gsap.context()
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const shell = shellRef.current;
+    const media = mediaRef.current;
+    const photo = photoRef.current;
+    const gradient = gradientRef.current;
+    const copy = copyRef.current;
+    const scrollHint = scrollHintRef.current;
 
-      let splitStatement = null;
-      let cancelled = false;
-      const statementEl = q('.hero__statement')[0];
+    if (!root || !shell || !media || !photo || !gradient || !copy) return undefined;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const ctx = gsap.context(() => {
+      if (reduce) {
+        // Static accessible layout when prefers-reduced-motion is enabled
+        gsap.set(shell, { clipPath: 'inset(0px 0px 0px 0px round 0px)' });
+        gsap.set(media, { clipPath: 'inset(0% 0% 0% 0% round 0px)' });
+        gsap.set(photo, { scale: 1, yPercent: 0 });
+        gsap.set(gradient, { opacity: 1 });
+        return;
+      }
+
       const mm = gsap.matchMedia();
-      let masterTl = null;
 
-      // Desktop (>= 768px): 150% scroll pin, card 42vw x 60vh -> 100vw x 100vh
+      // Desktop (>= 768px): pinned hero (~120vh), synchronized shell/card/parallax scrub
       mm.add('(min-width: 768px)', () => {
-        gsap.set(q('.hero__card'), { clipPath: 'inset(20% 29% 20% 29% round 28px)' });
-        gsap.set(q('.hero__scrim'), { opacity: 0.25 });
+        gsap.set(shell, { clipPath: 'inset(16px 16px 16px 16px round 24px)' });
+        gsap.set(media, { clipPath: 'inset(14% 4% 12% 52% round 20px)' });
+        gsap.set(photo, { scale: 1.15, yPercent: -8 });
+        gsap.set(gradient, { opacity: 0 });
+        gsap.set(copy, { y: 0, opacity: 1 });
 
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: root,
             start: 'top top',
-            end: () => `+=${window.innerHeight * 1.5}`,
+            end: () => `+=${Math.round(window.innerHeight * 1.2)}`,
             pin: true,
+            pinSpacing: true,
             scrub: 1,
             invalidateOnRefresh: true,
           },
         });
-        masterTl = tl;
 
+        // Container outer 16px margin & 24px corners shrink together cleanly to 0 (all 4 corners always equal)
         tl.to(
-          q('.hero__card'),
-          { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.7, ease: 'none' },
-          0,
-        )
-          .to(q('.hero__photo-scale'), { scale: 1.15, duration: 0.9, ease: 'none' }, 0)
-          .to(q('.hero__scrim'), { opacity: 0.65, duration: 0.7, ease: 'none' }, 0)
-          .to(q('.hero__row--left'), { x: '-30vw', opacity: 0, duration: 0.55, ease: 'none' }, 0)
-          .to(q('.hero__row--right'), { x: '30vw', opacity: 0, duration: 0.55, ease: 'none' }, 0)
-          .to(q('.hero__top, .hero__bottom'), { autoAlpha: 0, y: 16, duration: 0.35, ease: 'none' }, 0);
-      });
-
-      // Mobile (< 768px): shorter 80% pin, 85vw card -> full
-      mm.add('(max-width: 767px)', () => {
-        gsap.set(q('.hero__card'), { clipPath: 'inset(24% 7.5% 24% 7.5% round 24px)' });
-        gsap.set(q('.hero__scrim'), { opacity: 0.3 });
-
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: root,
-            start: 'top top',
-            end: () => `+=${window.innerHeight * 0.8}`,
-            pin: true,
-            scrub: 1,
-            invalidateOnRefresh: true,
+          shell,
+          {
+            clipPath: 'inset(0px 0px 0px 0px round 0px)',
+            duration: 1,
+            ease: 'none',
           },
-        });
-        masterTl = tl;
-
-        tl.to(
-          q('.hero__card'),
-          { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.7, ease: 'none' },
           0,
         )
-          .to(q('.hero__photo-scale'), { scale: 1.12, duration: 0.9, ease: 'none' }, 0)
-          .to(q('.hero__scrim'), { opacity: 0.65, duration: 0.7, ease: 'none' }, 0)
-          .to(q('.hero__row--left'), { x: '-20vw', opacity: 0, duration: 0.5, ease: 'none' }, 0)
-          .to(q('.hero__row--right'), { x: '20vw', opacity: 0, duration: 0.5, ease: 'none' }, 0)
-          .to(q('.hero__top, .hero__bottom'), { autoAlpha: 0, y: 12, duration: 0.35, ease: 'none' }, 0);
-      });
-
-      fontsReady().then(
-        contextSafe(() => {
-          if (cancelled || !statementEl || !masterTl) return;
-          splitStatement = SplitText.create(statementEl, { type: 'words' });
-          gsap.set(splitStatement.words, { autoAlpha: 0, yPercent: 35 });
-          masterTl.to(
-            splitStatement.words,
+          // Right-half rounded card expands seamlessly to fill the entire container
+          .to(
+            media,
             {
-              autoAlpha: 1,
-              yPercent: 0,
-              stagger: 0.08,
-              duration: 0.35,
-              ease: EASE_EXPO,
+              clipPath: 'inset(0% 0% 0% 0% round 0px)',
+              duration: 1,
+              ease: 'none',
             },
-            0.62,
+            0,
+          )
+          // Photo inside mask has gentle parallax (-8% -> +8%) & slight zoom-out (1.15 -> 1.0)
+          .to(
+            photo,
+            {
+              yPercent: 8,
+              scale: 1,
+              duration: 1,
+              ease: 'none',
+            },
+            0,
+          )
+          // Bottom-left gradient overlay fades in as photo expands under heading
+          .to(
+            gradient,
+            {
+              opacity: 1,
+              duration: 0.75,
+              ease: 'none',
+            },
+            0.2,
+          )
+          // Heading block rises subtly & shifts slightly while remaining legible
+          .to(
+            copy,
+            {
+              y: -60,
+              opacity: 0.85,
+              duration: 1,
+              ease: 'none',
+            },
+            0,
           );
-        }),
-      );
 
-      return () => {
-        cancelled = true;
-        mm.revert();
-        splitStatement?.revert();
-      };
-    },
-    { scope: rootRef },
-  );
+        if (scrollHint) {
+          tl.to(scrollHint, { opacity: 0, duration: 0.35, ease: 'none' }, 0);
+        }
+      });
+
+      // Mobile (< 768px): no pinning; heading above full-width rounded image with light parallax
+      mm.add('(max-width: 767px)', () => {
+        gsap.set(shell, { clearProps: 'clipPath' });
+        gsap.set(media, { clearProps: 'clipPath' });
+        gsap.set(copy, { clearProps: 'y,opacity' });
+        gsap.set(gradient, { opacity: 0.25 });
+
+        gsap.fromTo(
+          photo,
+          { yPercent: -6, scale: 1.08 },
+          {
+            yPercent: 6,
+            scale: 1.02,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: media,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          },
+        );
+      });
+
+      return () => mm.revert();
+    }, rootRef);
+
+    // Ensure downstream sections re-measure cleanly after hero pin is created
+    ScrollTrigger.refresh();
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section id="top" ref={rootRef} className="hero theme-ink" aria-labelledby="hero-title">
-      <div className="hero__card" aria-hidden="true">
-        <div className="hero__card-mask">
-          <div className="hero__photo-scale">
+    <section id="top" ref={rootRef} className="hero" aria-labelledby="hero-title">
+      <div ref={shellRef} className="hero__shell">
+        {/* Expanding Image Card Layer */}
+        <div ref={mediaRef} className="hero__media" aria-hidden="true">
+          <div className="hero__photo-wrap">
             <img
+              ref={photoRef}
               src={IMAGES.homeDusk.src}
               srcSet={IMAGES.homeDusk.srcSet}
-              sizes="100vw"
+              sizes="(max-width: 767px) 92vw, 100vw"
               alt={IMAGES.homeDusk.alt}
               className="hero__photo"
               loading="eager"
               fetchPriority="high"
             />
           </div>
-          <div className="hero__scrim" />
-        </div>
-      </div>
-
-      <div className="hero__stage container">
-        <div className="hero__top">
-          <p className="hero__label t-label">{SITE_CONFIG.brand.descriptor}</p>
+          <div ref={gradientRef} className="hero__gradient" />
         </div>
 
-        <h1 id="hero-title" className="hero__title t-hero">
-          <span className="hero__row hero__row--left">
-            <span className="rt-mask hero__mask--desktop">
-              <span className="hero__line-inner">Property advice</span>
-            </span>
-            <span className="hero__mobile-stack" aria-hidden="true">
-              <span className="rt-mask">
-                <span className="hero__line-inner">Property</span>
-              </span>
-              <span className="rt-mask">
-                <span className="hero__line-inner">advice</span>
-              </span>
-            </span>
-          </span>
-          <span className="hero__row hero__row--right">
-            <span className="rt-mask">
-              <span className="hero__line-inner">
-                you can <em className="t-accent text-gold">trust</em>.
-              </span>
-            </span>
-          </span>
-        </h1>
-
-        <div className="hero__bottom">
-          <div className="hero__bottom-left">
-            <p className="hero__lead t-lead">
-              Honest counsel, verified documentation, and private real estate acquisitions across Karachi.
-            </p>
-            <div className="hero__actions">
-              <MagneticButton href="#contact" variant="gold">
-                Book a Consultation
-              </MagneticButton>
-              <TextLink href="#properties">Explore Properties</TextLink>
-            </div>
+        {/* Foreground Content Layer */}
+        <div className="hero__inner">
+          <div className="hero__top">
+            <p className="hero__eyebrow t-label">{SITE_CONFIG.brand.descriptor}</p>
           </div>
 
-          <a href="#about" className="hero__scroll" aria-label="Scroll to explore">
-            <span className="t-label hero__scroll-text">Scroll</span>
-            <span className="hero__scroll-track" aria-hidden="true">
-              <span className="hero__scroll-dot" />
-            </span>
-          </a>
-        </div>
-      </div>
+          <div className="hero__bottom">
+            <div ref={copyRef} className="hero__lower-left">
+              <h1 id="hero-title" className="hero__title">
+                Property advice <em className="t-accent text-gold">you can trust</em>.
+              </h1>
 
-      <div className="hero__statement-wrap container" aria-hidden="true">
-        <p className="hero__statement t-hero">
-          Investments made to <em className="t-accent text-gold">grow</em>.
-        </p>
+              <p className="hero__lead t-lead">
+                Honest counsel, verified documentation, and private real estate acquisitions across Karachi.
+              </p>
+
+              <div className="hero__actions">
+                <MagneticButton href="#contact" variant="gold">
+                  Book a Consultation
+                </MagneticButton>
+                <TextLink href="#properties">Explore Properties</TextLink>
+              </div>
+            </div>
+
+            <a ref={scrollHintRef} href="#about" className="hero__scroll" aria-label="Scroll to explore">
+              <span className="t-label hero__scroll-text">Scroll</span>
+              <span className="hero__scroll-track" aria-hidden="true">
+                <span className="hero__scroll-dot" />
+              </span>
+            </a>
+          </div>
+        </div>
       </div>
     </section>
   );
